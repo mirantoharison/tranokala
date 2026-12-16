@@ -1,11 +1,12 @@
 # Koto — Worker du chat IA
 
 Le portfolio est statique (GitHub Pages) : il ne peut pas garder de clé secrète. Ce Worker Cloudflare
-la garde à sa place et relaie les questions à l'API OpenAI. Le site ne connaît que l'adresse du Worker.
+la garde à sa place et relaie les questions à l'IA : DeepSeek par défaut, OpenAI possible
+(`AI_PROVIDER` dans `wrangler.toml`). Le site ne connaît que l'adresse du Worker.
 
 ```
-visiteur ──► GitHub Pages (site)  ──POST──►  Worker Cloudflare  ──►  API OpenAI
-                                             clé OpenAI (secret)
+visiteur ──► GitHub Pages (site)  ──POST──►  Worker Cloudflare  ──►  API DeepSeek (ou OpenAI)
+                                             clé de l'IA (secret)
                                              origine, limite, tailles
 ```
 
@@ -14,15 +15,17 @@ modification du contenu, redéployer le Worker (`npm run deploy`) pour qu'il soi
 
 ## Mise en ligne (une fois)
 
-1. **OpenAI** : créer une clé dans un projet dédié, et fixer un **plafond de dépenses mensuel** sur ce
-   projet (Settings → Limits). C'est le vrai garde-fou : même en cas d'abus, la facture ne le dépasse pas.
+1. **DeepSeek** : sur https://platform.deepseek.com, créer une clé (API keys) et créditer le compte.
+   Le crédit est **prépayé** : c'est le vrai garde-fou, une fois le solde épuisé Koto se tait, sans facture
+   surprise. Avec OpenAI à la place : `AI_PROVIDER = "openai"`, secret `OPENAI_API_KEY`, et un
+   **plafond de dépenses mensuel** sur le projet de la clé (Settings → Limits).
 2. **Cloudflare** : créer un compte gratuit, puis dans ce dossier :
 
    ```powershell
    cd worker
    npm install
    npx wrangler login
-   npx wrangler secret put OPENAI_API_KEY
+   npx wrangler secret put DEEPSEEK_API_KEY
    npm run deploy
    ```
 
@@ -47,10 +50,11 @@ Côté site, mettre `VITE_KOTO_URL=http://localhost:8788` dans `.env.local` puis
 
 | Où | Quoi |
 |---|---|
-| `wrangler.toml` → `OPENAI_MODEL` | modèle utilisé (`gpt-6-luna` par défaut, petit et économique) |
+| `wrangler.toml` → `AI_PROVIDER` | `deepseek` ou `openai` (le secret correspondant doit exister) |
+| `wrangler.toml` → `AI_MODEL` | modèle utilisé (`deepseek-flash` : petit, rapide et économique) |
 | `wrangler.toml` → `[[ratelimits]]` | messages autorisés par adresse IP (8 par minute) |
 | `koto.js` → `MAX_*` | historique gardé, longueur des questions et des réponses |
 | `koto.js` → `buildInstructions` | personnalité et règles de Koto |
 
-Les erreurs côté OpenAI (clé invalide, quota) apparaissent dans les journaux du Worker :
+Les erreurs côté IA (clé invalide, solde épuisé, secret manquant) apparaissent dans les journaux du Worker :
 `npx wrangler tail`. Le visiteur, lui, ne voit qu'un message de Koto.
