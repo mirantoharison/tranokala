@@ -262,7 +262,7 @@ const STRINGS = {
     formError: 'Oops, sending failed.',
     formErrorLink: 'Send it from your mail app',
     formSubject: (name) => `Portfolio message — ${name}`,
-    cvMeta: (pages, kb) => `PDF · ${pages} pages · ${kb} KB · in French`,
+    cvMeta: (pages, kb, isEnglish) => `PDF · ${pages} pages · ${kb} KB · ${isEnglish ? 'in English' : 'in French'}`,
     cvSummary: 'At a glance',
     cvJob: 'role',
     cvEducation: 'education',

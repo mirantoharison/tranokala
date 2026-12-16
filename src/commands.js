@@ -1,4 +1,4 @@
-import { SKILLS, CONTACT, CV_FILE, CV_INFO, TESTIMONIALS } from './data.js';
+import { SKILLS, CONTACT, CV_FILE, CV_FILE_EN, CV_INFO, CV_INFO_EN, TESTIMONIALS } from './data.js';
 import { getEducation, getExperience, getProfile, getProjects, getTools } from './content.js';
 import { FONTS, FONT_NAMES } from './fonts.js';
 import { LANGS, getCurrentLang, setCurrentLang, t } from './i18n.js';
@@ -108,23 +108,34 @@ function educationLines() {
  * Fiche du CV, façon `ls -l` : le fichier et son poids, un résumé pour savoir ce qu'on va lire,
  * puis deux vrais boutons (télécharger, ouvrir dans un onglet) plutôt qu'un lien perdu dans le texte.
  */
+/**
+ * CV dans la langue du site : le PDF anglais s'il existe, sinon le français (le site anglais
+ * le signale alors dans la ligne d'infos).
+ * @returns {{ file: string, info: { pages: number, sizeKb: number }, isEnglish: boolean }}
+ */
+function cvDoc() {
+  if (getCurrentLang() === 'en' && CV_FILE_EN) return { file: CV_FILE_EN, info: CV_INFO_EN, isEnglish: true };
+  return { file: CV_FILE, info: CV_INFO, isEnglish: false };
+}
+
 function cvLines() {
   if (!CV_FILE) return [line(t().cvMissing, { tone: 'dim' }), line(t().toContact, { cmd: 'contact', isNav: true })];
   const lang = getCurrentLang();
   const [job] = getExperience(lang);
   const [degree] = getEducation(lang);
-  const url = publicUrl(CV_FILE);
+  const { file, info, isEnglish } = cvDoc();
+  const url = publicUrl(file);
   const row = (label, value) => parts([[`  ${label.padEnd(12)}`, 'blue'], [value]], { tone: 'kv' });
   return [
-    parts([['-r--r--r--  ', 'dim cv-perm'], [CV_FILE, 'green bold']], { tone: 'cv-file' }),
-    line(t().cvMeta(CV_INFO.pages, CV_INFO.sizeKb), { tone: 'dim' }),
+    parts([['-r--r--r--  ', 'dim cv-perm'], [file, 'green bold']], { tone: 'cv-file' }),
+    line(t().cvMeta(info.pages, info.sizeKb, isEnglish), { tone: 'dim' }),
     line(t().cvSummary, { tone: 'title entry-head' }),
     row(t().cvJob, `${job.title} · ${job.company.split(' · ')[0]}`),
     row(t().cvEducation, [degree.title, degree.note].filter(Boolean).join(' · ')),
     row(t().cvLangs, profile().languages),
     {
       actions: [
-        { label: `↓ ${t().cvDownload}`, url, download: CV_FILE, isPrimary: true },
+        { label: `↓ ${t().cvDownload}`, url, download: file, isPrimary: true },
         { label: `↗ ${t().cvOpen}`, url },
       ],
     },
@@ -234,7 +245,7 @@ export const COMMANDS = {
         {
           actions: [
             ...(email ? [{ label: t().contactWrite, url: email.url, isPrimary: true }] : []),
-            ...(CV_FILE ? [{ label: `${t().cvDownload} cv`, url: CV_FILE, download: CV_FILE }] : []),
+            ...(CV_FILE ? [{ label: `${t().cvDownload} cv`, url: cvDoc().file, download: cvDoc().file }] : []),
           ],
         },
         { contactForm: true },
@@ -409,7 +420,7 @@ export const COMMANDS = {
         {
           actions: [
             { label: t().homeProjects, cmd: 'projects', isPrimary: true },
-            ...(CV_FILE ? [{ label: t().homeCv, url: CV_FILE, download: CV_FILE }] : []),
+            ...(CV_FILE ? [{ label: t().homeCv, url: cvDoc().file, download: cvDoc().file }] : []),
             { label: t().homeContact, cmd: 'contact' },
           ],
         },

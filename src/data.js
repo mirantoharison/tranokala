@@ -356,8 +356,11 @@ export const CONTACT = [
 
 // PDF déposé dans public/. Vide = la commande `cv` l'annonce comme bientôt disponible.
 export const CV_FILE = 'CV_Miranto_Randriamampianina_FR.pdf';
+// Version anglaise, PDF fourni tel quel. Vide = le site anglais propose le CV français.
+export const CV_FILE_EN = 'CV_Miranto_Randriamampianina_EN.pdf';
 // IMPORTANT : à mettre à jour avec le PDF (affiché par `cv`, rien ne le recalcule).
 export const CV_INFO = { pages: 2, sizeKb: 297 };
+export const CV_INFO_EN = { pages: 2, sizeKb: 295 };
 
 // Témoignages (clients, collègues, managers), affichés dans `about` et sur l'écran d'accueil.
 // IMPORTANT : seulement de vrais avis, avec l'accord de la personne. Liste vide = rien n'est affiché.
