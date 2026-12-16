@@ -1,0 +1,8 @@
+node_modules/
+dist/
+# Réglages locaux (adresse du site…) ; le modèle à copier est .env.example.
+.env
+.env.local
+# Outils de l'éditeur et planche de comparaison des polices, propres à cette machine.
+.claude/
+polices-comparatif.png

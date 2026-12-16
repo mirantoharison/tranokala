@@ -1,0 +1,233 @@
+/* Néon par défaut : fond presque noir et couleurs vives.
+   IMPORTANT : deux niveaux de clair. --fg (texte courant) est un gris doux : un blanc pur sur
+   noir éblouit sur de longs paragraphes. --strong garde le blanc pour les titres et la bannière. */
+:root {
+  color-scheme: dark;
+  --bg: #07070b; --fg: #b8b9c8; --strong: #e6e6f0; --dim: #7a7a92; --accent: #ff9f43; --error: #ff5577;
+  --pink: #f0507f; --green: #8fd14f; --yellow: #e8d36a; --blue: #5aa9f0; --purple: #b07cf5;
+  --cyan: #2ee6d6; --magenta: #e619d6; --orange: #ff9f43;
+  /* Bannière : du blanc au gris, contours fantômes gris. Réglable par thème si besoin. */
+  --banner-1: var(--strong); --banner-2: color-mix(in srgb, var(--strong) 55%, var(--dim)); --banner-3: var(--dim);
+  --banner-echo: color-mix(in srgb, var(--dim) 75%, var(--bg));
+}
+/* Palette Monokai d'origine (Wimer Hazenberg), sans teintes ajoutées : cyan et magenta
+   reprennent le bleu et le rose officiels. Seul le gris des commentaires (#75715e) est
+   éclairci, car il est trop pâle pour du texte courant sur ce fond ; et le texte courant est
+   adouci, le blanc #f8f8f2 d'origine étant gardé pour les titres (--strong). */
+:root[data-theme='monokai'] {
+  --bg: #272822; --fg: #d4d4c8; --strong: #f8f8f2; --dim: #8f8a73; --accent: #fd971f; --error: #f92672;
+  --pink: #f92672; --green: #a6e22e; --yellow: #e6db74; --blue: #66d9ef; --purple: #ae81ff;
+  --cyan: #66d9ef; --magenta: #f92672; --orange: #fd971f;
+}
+/* Vert et ambre restent monochromes. */
+:root[data-theme='vert'], :root[data-theme='ambre'] {
+  --pink: var(--fg); --green: var(--accent); --yellow: var(--fg); --blue: var(--fg); --purple: var(--dim);
+  --cyan: var(--fg); --magenta: var(--accent); --orange: var(--fg);
+}
+:root[data-theme='vert'] { --bg: #07120b; --fg: #7dfc9a; --strong: var(--fg); --dim: #4f9d66; --accent: #e8ffe9; --error: #ff7b72; }
+:root[data-theme='ambre'] { --bg: #140e02; --fg: #ffb627; --strong: var(--fg); --dim: #a87a24; --accent: #fff1cf; --error: #ff7b72; }
+:root[data-theme='clair'] {
+  color-scheme: light;
+  --bg: #fafafa; --fg: #272822; --strong: #000; --dim: #66675f; --accent: #a85200; --error: #b4104a;
+  --pink: #c4104f; --green: #47700a; --yellow: #7a6a00; --blue: #00708a; --purple: #6f42c1;
+  --cyan: #00756b; --magenta: #a3109a; --orange: #a85200;
+}
+
+* { box-sizing: border-box; margin: 0; }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  /* --font est posée par la commande `font` (fonts.js) ; valeur ici = défaut avant le premier rendu. */
+  font: 13px/1.6 var(--font, 'Cascadia Code Variable', Consolas, Menlo, monospace);
+}
+.terminal { display: flex; flex-direction: column; height: 100dvh; max-width: 860px; margin: 0 auto; padding: 16px; }
+header { display: flex; flex-wrap: wrap; gap: 8px 16px; justify-content: space-between; border-bottom: 1px solid var(--dim); padding-bottom: 10px; }
+nav { display: flex; flex-wrap: wrap; gap: 6px; }
+button { font: inherit; color: inherit; background: none; cursor: pointer; }
+nav button { border: 1px solid var(--dim); border-radius: 4px; padding: 2px 10px; }
+nav button { color: var(--dim); border-color: color-mix(in srgb, var(--dim) 50%, transparent); }
+nav button:hover { color: var(--bg); background: var(--purple); border-color: var(--purple); }
+/* Ligne cliquable : au survol, une barre de sélection discrète comme dans un éditeur,
+   plutôt qu'un soulignement qui traversait aussi les espaces d'alignement.
+   La marge négative compense le padding : le texte ne bouge pas. */
+.link {
+  border: 0;
+  padding: 0 0.6ch;
+  margin: 0 -0.6ch;
+  border-radius: 3px;
+  text-align: left;
+  white-space: pre-wrap;
+  transition: background-color 0.12s;
+}
+.link:hover, .link:focus-visible { background: color-mix(in srgb, var(--fg) 13%, transparent); }
+a:hover { text-decoration: underline; }
+a { color: inherit; }
+main { flex: 1; overflow-y: auto; padding: 12px 0; }
+
+/* Barre de défilement dans l'esprit des barres de progression : poignée en segments (comme ▌▌▌)
+   et rail pointillé (comme la partie vide « --- »), aux couleurs du thème courant.
+   IMPORTANT : Chrome ≥ 121 ignore ::-webkit-scrollbar dès qu'un élément a scrollbar-width ou
+   scrollbar-color ; ces deux propriétés standard sont donc réservées à Firefox (bloc @supports),
+   seul navigateur à ne pas connaître les pseudo-éléments. */
+::-webkit-scrollbar { width: 12px; height: 12px; }
+::-webkit-scrollbar-corner { background: transparent; }
+::-webkit-scrollbar-track {
+  background: repeating-linear-gradient(to bottom, color-mix(in srgb, var(--dim) 40%, transparent) 0 2px, transparent 2px 6px)
+    center / 2px 100% no-repeat;
+}
+::-webkit-scrollbar-track:horizontal {
+  background: repeating-linear-gradient(to right, color-mix(in srgb, var(--dim) 40%, transparent) 0 2px, transparent 2px 6px)
+    center / 100% 2px no-repeat;
+}
+/* Bordure transparente + background-clip : la poignée reste fine (6 px) mais la zone de saisie fait 12 px. */
+::-webkit-scrollbar-thumb {
+  --thumb: color-mix(in srgb, var(--dim) 75%, transparent);
+  border: 3px solid transparent;
+  background: repeating-linear-gradient(to bottom, var(--thumb) 0 3px, transparent 3px 5px) padding-box;
+  min-height: 32px;
+}
+::-webkit-scrollbar-thumb:horizontal {
+  background: repeating-linear-gradient(to right, var(--thumb) 0 3px, transparent 3px 5px) padding-box;
+  min-width: 32px;
+}
+::-webkit-scrollbar-thumb:hover { --thumb: var(--fg); }
+::-webkit-scrollbar-thumb:active { --thumb: var(--purple); }
+@supports (-moz-appearance: none) {
+  * { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--dim) 75%, transparent) transparent; }
+}
+/* Un espace net entre deux commandes, comme une ligne vide de terminal : après une longue
+   sortie, l'œil retrouve tout de suite où commence la commande suivante. */
+section { margin-top: 1.6em; }
+section:first-child { margin-top: 0; }
+p { white-space: pre-wrap; overflow-wrap: anywhere; }
+.dim, .echo, .hint { color: var(--dim); }
+.title { color: var(--strong); font-weight: 700; }
+/* Paragraphe de présentation d’un projet : toute la largeur du terminal (2 à 3 lignes sur ordinateur),
+   et un espace avant les trois étapes. */
+.description { margin: 4px 0 10px; }
+/* Captures d'un projet : bande qui défile horizontalement. Hauteur fixe, largeur libre :
+   les écrans desktop (paysage) et mobiles (portrait) cohabitent sans être recadrés. */
+.shots { display: flex; gap: 12px; overflow-x: auto; padding: 2px 2px 8px; margin: 0 0 10px; }
+.shot { flex: none; display: flex; flex-direction: column; gap: 4px; width: min-content; padding: 0; border: 0; text-align: left; cursor: zoom-in; }
+.shot img { display: block; height: 7.5rem; width: auto; border: 1px solid color-mix(in srgb, var(--dim) 45%, transparent); border-radius: 3px; transition: border-color 0.12s; }
+.shot:hover img, .shot:focus-visible img { border-color: var(--fg); }
+.shot:focus-visible { outline: none; }
+/* Les écrans mobiles donnent des vignettes étroites : une largeur mini évite une légende écrasée sur 4 lignes. */
+.shot span { font-size: 0.8em; line-height: 1.3; min-width: 14ch; }
+.viewer { padding: 0; border: 1px solid var(--dim); border-radius: 4px; background: var(--bg); color: var(--fg); font: inherit; max-width: min(96vw, 1440px); max-height: 94vh; }
+.viewer::backdrop { background: color-mix(in srgb, var(--bg) 85%, transparent); }
+.viewer figure { margin: 0; }
+.viewer img:focus { outline: none; }
+.viewer img { display: block; max-width: 100%; max-height: calc(94vh - 2.8em); margin: 0 auto; object-fit: contain; }
+.viewer figcaption { display: flex; align-items: baseline; gap: 1.5ch; padding: 6px 12px; border-top: 1px solid color-mix(in srgb, var(--dim) 45%, transparent); }
+.viewer .grow { flex: 1; }
+.error { color: var(--error); }
+.pink { color: var(--pink); }
+.green { color: var(--green); }
+.yellow { color: var(--yellow); }
+.blue { color: var(--blue); }
+.purple { color: var(--purple); }
+form { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0; margin-top: 1.6em; }
+/* La saisie et sa suggestion grisée partagent la même boîte : la suggestion est posée par-dessus,
+   décalée de « longueur tapée » en ch (police à chasse fixe), et ne capte pas les clics. */
+.input-wrap { flex: 1; position: relative; display: flex; min-width: 0; }
+input { flex: 1; width: 100%; min-width: 0; font: inherit; line-height: inherit; padding: 0; color: inherit; background: none; border: 0; outline: 0; caret-color: var(--fg); }
+.ghost { position: absolute; top: 0; bottom: 0; display: flex; align-items: center; color: var(--dim); white-space: pre; pointer-events: none; opacity: 0.7; }
+/* Rangées de `config` : libellé puis valeurs cliquables. */
+.choices { display: flex; flex-wrap: wrap; gap: 0 1.5ch; }
+.welcome { margin-top: 10px; color: var(--strong); }
+.hint { flex-basis: 100%; }
+.hint:empty { display: none; }
+:focus-visible:not(input) { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.cyan { color: var(--cyan); }
+.magenta { color: var(--magenta); }
+.orange { color: var(--orange); }
+.dim { color: var(--dim); }
+header { border-bottom: 1px solid; border-image: linear-gradient(90deg, var(--purple), var(--blue)) 1; }
+
+.banner { flex: none; border: 1px solid color-mix(in srgb, var(--dim) 40%, transparent); border-radius: 6px; padding: 16px 16px 8px; margin-top: 12px; text-align: center; }
+.banner svg { display: block; width: 100%; max-height: 110px; }
+.banner-echo { opacity: 0.75; }
+.banner-tag { text-align: right; font-size: 0.85em; margin-top: 8px; }
+
+/* Interligne serré pour que ┌ et └ se rejoignent. */
+label { white-space: pre; }
+.prompt { white-space: pre; }
+/* Chaque bloc finit en pointe ; le suivant a une encoche qui l'emboîte, avec un jour de 2 px. */
+.seg {
+  --notch: 0.55em;
+  display: inline-block;
+  line-height: 1.45;
+  padding: 0 calc(var(--notch) + 0.5ch) 0 calc(var(--notch) + 0.6ch);
+  clip-path: polygon(0 0, calc(100% - var(--notch)) 0, 100% 50%, calc(100% - var(--notch)) 100%, 0 100%, var(--notch) 50%);
+}
+.seg:first-child {
+  padding-left: 0.8ch;
+  clip-path: polygon(0 0, calc(100% - var(--notch)) 0, 100% 50%, calc(100% - var(--notch)) 100%, 0 100%);
+}
+.seg + .seg { margin-left: calc(2px - var(--notch)); }
+.seg-user { background: color-mix(in srgb, var(--fg) 16%, var(--bg)); color: var(--green); font-weight: 700; }
+.seg-path { background: color-mix(in srgb, var(--blue) 28%, var(--bg)); color: var(--blue); }
+.seg-git { background: var(--orange); color: var(--bg); font-weight: 700; }
+/* Sur mobile, le chemin et la branche prendraient toute la place de la saisie. */
+@media (max-width: 500px) {
+  .shot img { height: 5.5rem; }
+  .seg-path, .seg-git { display: none; }
+}
+/* Liste des projets sur écran étroit : les colonnes alignées s'enrouleraient en désordre.
+   On passe à deux lignes par projet (titre, puis stack) ; l'identifiant est redondant avec le titre. */
+@media (max-width: 700px) {
+  .project-row span:first-child { display: none; }
+  .project-row span:nth-child(2) { display: block; }
+  .project-row span:nth-child(3) { display: block; } /* son texte commence déjà par deux espaces */
+  .project-row + .project-row { margin-top: 4px; }
+}
+input::placeholder { color: var(--dim); opacity: 0.7; }
+
+.neofetch { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 40px; margin: 12px 0; }
+.logo { font: inherit; line-height: 1.15; }
+.swatches { display: flex; gap: 4px; margin-top: 10px; }
+.swatches span { width: 20px; height: 14px; border-radius: 3px; }
+
+.files { display: grid; grid-template-columns: repeat(auto-fill, minmax(13ch, 1fr)); gap: 0 16px; }
+.files .blue { font-weight: 700; }
+
+/* Flex : sur un écran étroit la piste rétrécit au lieu de renvoyer la barre à la ligne. */
+.bar { display: flex; align-items: center; white-space: pre; min-width: 0; }
+.skill { display: flex; }
+.skill > span:first-child { flex: none; }
+.skill .bar { flex: 1; }
+/* Piste : tirets fins au milieu pour la partie vide ; la partie remplie la recouvre de traits. */
+/* Chaque bloc : plus large que haut, séparé du suivant par un petit jour. */
+.bar-track {
+  --tick: 0.8ch;
+  --step: 1.05ch;
+  flex: 0 1 calc(var(--cells) * 1ch);
+  min-width: 6ch;
+  height: 0.42em;
+  margin: 0 0.5ch;
+  background: repeating-linear-gradient(90deg, var(--dim) 0 var(--tick), transparent var(--tick) var(--step)) center / 100% 1px no-repeat;
+}
+.bar-fill {
+  display: block;
+  height: 100%;
+  background: repeating-linear-gradient(90deg, var(--fg) 0 var(--tick), transparent var(--tick) var(--step));
+}
+
+main { padding-right: 6px; }
+
+/* Sur mobile, un logo réduit laisse voir la fiche sans défiler. */
+@media (max-width: 500px) {
+  .logo { font-size: 10px; }
+}
+.bold { font-weight: 700; }
+
+/* iOS zoome sur un champ en dessous de 16 px : sur écran tactile, tout le texte passe à 16 px
+   pour que l'invite et la saisie gardent la même taille. */
+@media (pointer: coarse) {
+  body { font-size: 16px; }
+}
+
+.status-busy { white-space: pre; }
+.spinner-slot { display: inline-block; width: 2ch; text-align: center; }
