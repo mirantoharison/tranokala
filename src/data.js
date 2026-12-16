@@ -135,6 +135,8 @@ export const EDUCATION = [
 export const PROJECTS = [
   {
     id: 'tranokala',
+    // Ce site lui-même : listé, mais jamais « à la une » ni en carte d'accueil (le visiteur est déjà dessus).
+    isSelf: true,
     title: 'Tranokala — ce portfolio',
     description:
       'Le site que tu es en train de visiter : un portfolio en forme de terminal, avec des boutons pour qui ne tape pas de commandes, des baobabs en art ASCII générés, un maki pixel art nommé Koto et un formulaire de contact.',

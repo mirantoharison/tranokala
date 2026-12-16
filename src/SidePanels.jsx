@@ -102,7 +102,7 @@ export default function SidePanels({ side, onRun }) {
     );
   }
 
-  const featured = getProjects(lang)[0];
+  const featured = getProjects(lang).find((p) => !p.isSelf);
   const [name, ...rest] = featured.title.split(' — ');
   return (
     <aside className="side side-right" aria-label={t().panelsLabel}>

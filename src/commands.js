@@ -415,7 +415,7 @@ export const COMMANDS = {
         },
         // Les preuves tout de suite : 3 projets en cartes (capture + objectif), un clic pour le détail.
         line(t().homeRecent, { tone: 'section-title entry-head' }),
-        { projectCards: projects().slice(0, 3).map((pr) => ({ id: pr.id, title: pr.title, goal: pr.goal, shot: pr.shots?.[0] })) },
+        { projectCards: projects().filter((pr) => !pr.isSelf).slice(0, 3).map((pr) => ({ id: pr.id, title: pr.title, goal: pr.goal, shot: pr.shots?.[0] })) },
         line(t().homeAllProjects, { cmd: 'projects', isNav: true }),
         ...testimonialLines(),
       ];
