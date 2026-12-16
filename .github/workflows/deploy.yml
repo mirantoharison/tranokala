@@ -32,6 +32,11 @@ jobs:
       - run: npm run build
         env:
           VITE_SITE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+          # Adresse du Worker de Koto : variable du dépôt (Settings → Secrets and variables → Actions → Variables).
+          # Ce n'est pas un secret : elle finit dans le site de toute façon. La clé OpenAI, elle, reste dans Cloudflare.
+          VITE_KOTO_URL: ${{ vars.KOTO_URL }}
+          VITE_CONTACT_URL: ${{ vars.CONTACT_URL }}
+          VITE_STATS_URL: ${{ vars.STATS_URL }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

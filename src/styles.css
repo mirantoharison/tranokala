@@ -26,27 +26,54 @@
 }
 :root[data-theme='vert'] { --bg: #07120b; --fg: #7dfc9a; --strong: var(--fg); --dim: #4f9d66; --accent: #e8ffe9; --error: #ff7b72; }
 :root[data-theme='ambre'] { --bg: #140e02; --fg: #ffb627; --strong: var(--fg); --dim: #a87a24; --accent: #fff1cf; --error: #ff7b72; }
+/* Clair : un gris chaud façon papier plutôt qu'un blanc qui éblouit. IMPORTANT : sur ce fond moins clair,
+   dim, accent, jaune, bleu et cyan sont un cran plus sombres pour garder un contraste ≥ 4,5:1 (WCAG AA). */
 :root[data-theme='clair'] {
   color-scheme: light;
-  --bg: #fafafa; --fg: #272822; --strong: #000; --dim: #66675f; --accent: #a85200; --error: #b4104a;
-  --pink: #c4104f; --green: #47700a; --yellow: #7a6a00; --blue: #00708a; --purple: #6f42c1;
-  --cyan: #00756b; --magenta: #a3109a; --orange: #a85200;
+  --bg: #e8e6df; --fg: #272822; --strong: #000; --dim: #5c5d55; --accent: #934800; --error: #b4104a;
+  --pink: #c4104f; --green: #436a09; --yellow: #6a5c00; --blue: #00657c; --purple: #6f42c1;
+  --cyan: #00675e; --magenta: #a3109a; --orange: #934800;
 }
 
 * { box-sizing: border-box; margin: 0; }
+/* Un seul défilement : celui du journal (<main>). La page elle-même ne bouge jamais.
+   IMPORTANT : sans ça, sur téléphone, le geste qui arrive au bout du journal « passe » à la page :
+   la barre d'adresse se replie et tout l'écran glisse, d'où deux défilements imbriqués. */
+html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 body {
   background: var(--bg);
   color: var(--fg);
   /* --font est posée par la commande `font` (fonts.js) ; valeur ici = défaut avant le premier rendu. */
   font: 13px/1.6 var(--font, 'Cascadia Code Variable', Consolas, Menlo, monospace);
 }
-.terminal { display: flex; flex-direction: column; height: 100dvh; max-width: 860px; margin: 0 auto; padding: 16px; }
+/* 100vh d'abord : repli pour les navigateurs qui ne connaissent pas dvh (hauteur sans la barre d'adresse). */
+.terminal { display: flex; flex-direction: column; height: 100vh; height: 100dvh; max-width: 860px; margin: 0 auto; padding: 16px; }
 header { display: flex; flex-wrap: wrap; gap: 8px 16px; justify-content: space-between; border-bottom: 1px solid var(--dim); padding-bottom: 10px; }
 nav { display: flex; flex-wrap: wrap; gap: 6px; }
 button { font: inherit; color: inherit; background: none; cursor: pointer; }
 nav button { border: 1px solid var(--dim); border-radius: 4px; padding: 2px 10px; }
 nav button { color: var(--dim); border-color: color-mix(in srgb, var(--dim) 50%, transparent); }
 nav button:hover { color: var(--bg); background: var(--purple); border-color: var(--purple); }
+/* Contact mis en avant : c'est ce qu'un recruteur vient chercher. */
+nav .nav-contact { color: var(--green); border-color: var(--green); }
+nav .nav-contact:hover { color: var(--bg); background: var(--green); border-color: var(--green); }
+nav { margin-left: auto; }
+/* Icône avant le libellé ; un peu plus petite que le texte pour ne pas l'écraser. */
+.nav-icon { display: inline-block; margin-right: 0.6ch; }
+.nav-icon .pixel-icon { width: 0.95em; height: 0.95em; vertical-align: -0.12em; }
+
+/* Menu ⚙ des outils (aide, réglages…) : une liste qui s'ouvre sous la roue dentée. */
+.more { position: relative; }
+.more-toggle { border: 1px solid color-mix(in srgb, var(--dim) 50%, transparent); border-radius: 4px; padding: 2px 8px; color: var(--dim); }
+.more-toggle:hover, .more-toggle[aria-expanded='true'] { color: var(--bg); background: var(--purple); border-color: var(--purple); }
+.more-menu {
+  position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; width: max-content;
+  display: flex; flex-direction: column; padding: 4px; background: var(--bg);
+  border: 1px solid var(--dim); border-radius: 6px; box-shadow: 0 8px 24px rgb(0 0 0 / 0.35);
+}
+.more-menu button { display: flex; justify-content: space-between; gap: 3ch; padding: 6px 10px; text-align: left; white-space: nowrap; border: 0; border-radius: 4px; }
+.more-menu button:hover, .more-menu button:focus-visible { background: color-mix(in srgb, var(--purple) 25%, transparent); }
+.more-menu .dim { font-size: 0.85em; }
 /* Ligne cliquable : au survol, une barre de sélection discrète comme dans un éditeur,
    plutôt qu'un soulignement qui traversait aussi les espaces d'alignement.
    La marge négative compense le padding : le texte ne bouge pas. */
@@ -62,7 +89,8 @@ nav button:hover { color: var(--bg); background: var(--purple); border-color: va
 .link:hover, .link:focus-visible { background: color-mix(in srgb, var(--fg) 13%, transparent); }
 a:hover { text-decoration: underline; }
 a { color: inherit; }
-main { flex: 1; overflow-y: auto; padding: 12px 0; }
+/* min-height 0 : sinon, en flex, le journal grandit avec son contenu au lieu de défiler. contain : le geste s'arrête au bout du journal. */
+main { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 12px 0; }
 
 /* Barre de défilement dans l'esprit des barres de progression : poignée en segments (comme ▌▌▌)
    et rail pointillé (comme la partie vide « --- »), aux couleurs du thème courant.
@@ -131,7 +159,7 @@ form { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0; margin-top
 /* La saisie et sa suggestion grisée partagent la même boîte : la suggestion est posée par-dessus,
    décalée de « longueur tapée » en ch (police à chasse fixe), et ne capte pas les clics. */
 .input-wrap { flex: 1; position: relative; display: flex; min-width: 0; }
-input { flex: 1; width: 100%; min-width: 0; font: inherit; line-height: inherit; padding: 0; color: inherit; background: none; border: 0; outline: 0; caret-color: var(--fg); }
+.input-wrap input { flex: 1; width: 100%; min-width: 0; font: inherit; line-height: inherit; padding: 0; color: inherit; background: none; border: 0; outline: 0; caret-color: var(--fg); }
 .ghost { position: absolute; top: 0; bottom: 0; display: flex; align-items: center; color: var(--dim); white-space: pre; pointer-events: none; opacity: 0.7; }
 /* Rangées de `config` : libellé puis valeurs cliquables. */
 .choices { display: flex; flex-wrap: wrap; gap: 0 1.5ch; }
@@ -153,7 +181,8 @@ header { border-bottom: 1px solid; border-image: linear-gradient(90deg, var(--pu
 
 /* Interligne serré pour que ┌ et └ se rejoignent. */
 label { white-space: pre; }
-.prompt { white-space: pre; }
+/* Un peu d'air entre la pointe de l'invite et la commande, qui la touchait presque. */
+.prompt { white-space: pre; margin-right: 0.6ch; }
 /* Chaque bloc finit en pointe ; le suivant a une encoche qui l'emboîte, avec un jour de 2 px. */
 .seg {
   --notch: 0.55em;
@@ -178,11 +207,22 @@ label { white-space: pre; }
 /* Liste des projets sur écran étroit : les colonnes alignées s'enrouleraient en désordre.
    On passe à deux lignes par projet (titre, puis stack) ; l'identifiant est redondant avec le titre. */
 @media (max-width: 700px) {
-  .project-row span:first-child { display: none; }
-  .project-row span:nth-child(2) { display: block; }
-  .project-row span:nth-child(3) { display: block; } /* son texte commence déjà par deux espaces */
+  /* « > » : seulement les trois colonnes, pas les logos et noms de la stack, qui sont aussi des span. */
+  .project-row .link > span:first-child { display: none; }
+  .project-row .link > span:nth-child(2) { display: block; }
+  .project-row .link > span:nth-child(3) { display: block; } /* son texte commence déjà par deux espaces */
   .project-row + .project-row { margin-top: 4px; }
 }
+/* Liste des projets sur écran large : trois vraies colonnes (identifiant, titre, stack). Avec les logos,
+   la stack ne tient plus dans un alignement à espaces : une ligne trop longue repartait sous l'identifiant.
+   Le titre prend la place restante et passe à la ligne dans sa colonne si besoin. */
+@media (min-width: 701px) {
+  .project-row .link { display: grid; grid-template-columns: 12ch minmax(0, 1fr) 38ch; column-gap: 1ch; width: 100%; text-align: left; }
+  .project-row .link > span { white-space: normal; }
+}
+/* Stack d'un projet dans la liste : logo collé au nom, jamais coupé entre les deux. */
+.stack-item { white-space: nowrap; }
+.stack-item .tech-icon { margin-right: 0.4ch; }
 input::placeholder { color: var(--dim); opacity: 0.7; }
 
 .neofetch { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 40px; margin: 12px 0; }
@@ -223,11 +263,422 @@ main { padding-right: 6px; }
 }
 .bold { font-weight: 700; }
 
-/* iOS zoome sur un champ en dessous de 16 px : sur écran tactile, tout le texte passe à 16 px
-   pour que l'invite et la saisie gardent la même taille. */
+/* Écran tactile : texte à 12 px, proche des 13 px de l'ordinateur ; plus gros, une ligne de terminal
+   ne tient plus sur un téléphone.
+   IMPORTANT : iOS zoome sur tout champ dont la police est sous 16 px. Le champ garde donc 16 px
+   « officiels », réduits à l'œil par un scale(0.75) : 16 × 0,75 = 12 px, comme le reste.
+   Sa largeur est gonflée d'autant (133,33 %) pour qu'une fois réduit il remplisse toujours la ligne,
+   et son interligne est resserré pour ne pas épaissir la ligne de saisie. La suggestion grisée,
+   posée en « ch » de la police à 12 px, reste alignée sur le texte tapé. */
 @media (pointer: coarse) {
-  body { font-size: 16px; }
+  body { font-size: 12px; }
+  .input-wrap { overflow: hidden; }
+  /* Seulement la saisie du terminal : les champs du formulaire de contact gardent 16px sans ce tour de passe-passe. */
+  .input-wrap input {
+    font-size: 16px;
+    line-height: 1.2;
+    width: 133.333%;
+    flex: none;
+    transform: scale(0.75);
+    transform-origin: left center;
+  }
 }
 
 .status-busy { white-space: pre; }
 .spinner-slot { display: inline-block; width: 2ch; text-align: center; }
+
+/* .banner .mascot : doit battre la règle « .banner svg » (largeur 100 %).
+   Mascotte : un maki assis sur le bord bas de la bannière, côté gauche (le texte est à droite).
+   Fourrure et anneaux dérivés du thème ; les yeux prennent l'accent (les makis ont les yeux orange). */
+.banner { position: relative; }
+/* Réserve la place du maki quand la légende passe sur toute la largeur (mobile). */
+.banner-tag { padding-left: 44px; }
+.banner .mascot {
+  --m-fur: color-mix(in srgb, var(--strong) 55%, var(--dim));
+  --m-light: var(--strong);
+  --m-dark: color-mix(in srgb, var(--dim) 45%, var(--bg));
+  --m-eye: var(--accent);
+  --m-book: var(--blue);
+  --m-ball: var(--pink);
+  position: absolute;
+  left: 14px;
+  bottom: 0;
+  width: 36px;
+  height: auto;
+  overflow: visible;
+  cursor: pointer;
+}
+:root[data-theme='clair'] .mascot { --m-fur: #8a8b84; --m-light: #f8f7f3; --m-dark: #3a3b35; }
+/* Animations en pas (steps) : un mouvement fluide trahirait le pixel art. */
+.mascot-head { animation: mascot-nod 3.2s steps(1) infinite; }
+.mascot-eyes { animation: mascot-blink 4.6s steps(1) infinite; }
+.mascot-tail-a { animation: mascot-tail 1.4s steps(1) infinite; }
+.mascot-tail-b { animation: mascot-tail 1.4s steps(1) infinite reverse; }
+.mascot.hop { animation: mascot-hop 0.5s steps(5) 1; }
+@keyframes mascot-nod { 0%, 60% { transform: none; } 70%, 90% { transform: translateY(1px); } }
+@keyframes mascot-blink { 0%, 94% { opacity: 1; } 95%, 98% { opacity: 0; } }
+@keyframes mascot-tail { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+@keyframes mascot-hop { 0%, 100% { transform: none; } 40%, 60% { transform: translateY(-12px); } }
+
+/* Actions (Mascot.jsx les enchaîne au hasard) : chaque accessoire n'apparaît que pendant la sienne.
+   IMPORTANT : une animation en cours l'emporte sur une valeur posée ; pour figer la tête ou les yeux
+   pendant une action, il faut couper leur animation de repos (animation: none). */
+.mascot-prop { display: none; }
+.mascot.is-read .mascot-book, .mascot.is-ball .mascot-ball, .mascot.is-sleep .mascot-zzz { display: inline; }
+
+/* Lecture : tête penchée, les yeux suivent les lignes de gauche à droite, une page tourne de temps en temps. */
+.mascot.is-read .mascot-head { animation: none; transform: translateY(1px); }
+.mascot.is-read .mascot-gaze { animation: mascot-scan 1.3s steps(1) infinite; }
+@keyframes mascot-scan {
+  0% { transform: translate(-1px, 1px); } 33% { transform: translate(0, 1px); } 66% { transform: translate(1px, 1px); }
+}
+.mascot-page-a { animation: mascot-tail 2.6s steps(1) infinite; }
+.mascot-page-b { animation: mascot-tail 2.6s steps(1) infinite reverse; }
+
+/* Balle : elle rebondit sur la tête, que le maki baisse à chaque contact ; il la suit des yeux. */
+.mascot-ball { animation: mascot-bounce 0.9s steps(1) infinite; }
+.mascot.is-ball .mascot-head { animation: mascot-header 0.9s steps(1) infinite; }
+.mascot.is-ball .mascot-gaze { transform: translateY(-1px); }
+@keyframes mascot-bounce {
+  0% { transform: translateY(1px); } 8% { transform: none; } 18% { transform: translateY(-3px); }
+  30% { transform: translateY(-5px); } 42%, 58% { transform: translateY(-6px); } 70% { transform: translateY(-5px); }
+  82% { transform: translateY(-3px); } 92% { transform: translateY(-1px); }
+}
+@keyframes mascot-header { 0%, 8% { transform: translateY(1px); } 9%, 100% { transform: none; } }
+
+/* Sieste : yeux fermés, tête basse, queue immobile, des « z » qui montent. */
+.mascot.is-sleep .mascot-head { animation: none; transform: translateY(1px); }
+.mascot.is-sleep .mascot-eyes { animation: none; opacity: 0; }
+.mascot.is-sleep .mascot-tail-a { animation: none; }
+.mascot.is-sleep .mascot-tail-b { animation: none; opacity: 0; }
+.mascot-z1, .mascot-z2 { animation: mascot-z 2.4s steps(1) infinite; }
+.mascot-z2 { animation-delay: 1.2s; }
+@keyframes mascot-z {
+  0% { opacity: 0; transform: none; } 10% { opacity: 1; transform: none; }
+  40% { transform: translate(1px, -1px); } 70% { opacity: 1; transform: translate(2px, -2px); } 85%, 100% { opacity: 0; }
+}
+
+/* Regard circulaire : à gauche, puis à droite. */
+.mascot.is-look .mascot-gaze { animation: mascot-look 3.2s steps(1) 1; }
+@keyframes mascot-look {
+  0%, 10% { transform: none; } 15%, 45% { transform: translateX(-1px); } 50%, 85% { transform: translateX(1px); } 90%, 100% { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mascot *, .mascot.hop { animation: none; }
+  .mascot-tail-b { opacity: 0; }
+}
+
+/* Parcours (experience, education) : un espace avant chaque poste, et des puces dont les lignes
+   suivantes s'alignent sous le texte (retrait négatif de la largeur de « • »). */
+.entry-head { margin-top: 12px; }
+.skill-group { margin-top: 10px; }
+.bullet { padding-left: 4ch; text-indent: -2ch; }
+
+/* Boutons de la commande `cv` : même famille que les boutons du haut, mais l'action principale
+   (télécharger) est déjà colorée pour qu'on la trouve sans chercher. */
+.actions { display: flex; flex-wrap: wrap; gap: 8px 12px; margin: 12px 0 4px; white-space: normal; }
+.action {
+  border: 1px solid color-mix(in srgb, var(--dim) 55%, transparent);
+  border-radius: 4px;
+  padding: 3px 14px;
+  color: var(--fg);
+  text-decoration: none;
+  transition: background-color 0.12s, color 0.12s;
+}
+.action.primary { color: var(--green); border-color: var(--green); font-weight: 700; }
+.action:hover { text-decoration: none; color: var(--bg); background: var(--fg); border-color: var(--fg); }
+.action.primary:hover { background: var(--green); border-color: var(--green); }
+.cv-file { overflow-wrap: anywhere; }
+/* Ligne « libellé  valeur » : retrait suspendu de la largeur du libellé (14 caractères avec ses
+   espaces), pour qu'une valeur trop longue continue sous elle-même et pas sous le libellé. */
+.kv { padding-left: 14ch; text-indent: -14ch; }
+/* Sur mobile, le nom du PDF tient sur une ligne sans ses droits « -r--r--r-- ». */
+@media (max-width: 500px) {
+  .cv-perm { display: none; }
+  .cv-file { font-size: 0.85em; }
+}
+
+/* Texte de `about` : des paragraphes espacés et une première ligne en avant, pour se lire comme une présentation. */
+.para { margin-top: 0.5em; }
+.home-pitch { color: var(--strong); }
+.greeting { margin-top: 0.8em; color: var(--strong); font-weight: 700; }
+
+/* Discussion avec Koto : invite d'un seul bloc (couleur de la mascotte), curseur qui clignote pendant qu'il écrit. */
+.seg-chat { background: color-mix(in srgb, var(--accent) 25%, var(--bg)); color: var(--accent); font-weight: 700; }
+.koto-reply { padding-left: 7ch; text-indent: -7ch; }
+.koto-caret { color: var(--green); animation: koto-caret 1s steps(1) infinite; }
+@keyframes koto-caret { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .koto-caret { animation: none; } }
+
+/* Logos des technologies (skills). Couleur de marque par défaut ; les marques noires (Rust, Express…)
+   prennent la couleur du texte sur fond sombre, les trop claires (JavaScript…) sur le thème clair,
+   et les thèmes monochromes repeignent tout, comme le reste du terminal. */
+.tech-icon { width: 1.05em; height: 1.05em; fill: var(--brand); vertical-align: -0.17em; flex: none; }
+.tech-icon.is-dark { fill: var(--fg); }
+:root[data-theme='clair'] .tech-icon.is-light { fill: var(--fg); }
+:root[data-theme='clair'] .tech-icon.is-dark { fill: var(--brand); }
+:root[data-theme='vert'] .tech-icon, :root[data-theme='ambre'] .tech-icon { fill: currentColor; }
+.icon-slot { display: inline-block; width: 4.8ch; padding-left: 2ch; }
+.tags { display: flex; flex-wrap: wrap; gap: 2px 2.5ch; padding-left: 2ch; }
+.tag { display: inline-flex; align-items: center; gap: 0.7ch; white-space: nowrap; }
+
+/* --- Mobile (≤ 500 px) : le journal doit garder la majorité de l'écran. --- */
+@media (max-width: 500px) {
+  /* Boutons sur une seule ligne qu'on fait glisser du doigt, au lieu de trois rangées.
+     Le fondu à droite signale qu'il y en a d'autres. */
+  nav {
+    flex: 1 1 100%;
+    min-width: 0;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    mask-image: linear-gradient(to right, #000 85%, transparent);
+  }
+  nav::-webkit-scrollbar { display: none; }
+  nav button { flex: none; padding: 2px 8px; }
+  /* Fin du fondu : le dernier bouton reste lisible une fois la rangée défilée au bout.
+     Un pseudo-élément plutôt qu'une marge sur :last-child, qui n'est plus le dernier affiché une fois la rangée réordonnée. */
+  nav::after { content: ''; flex: none; width: 2.5em; order: 1; }
+  header { padding-bottom: 8px; }
+  /* Nom puis ⚙ sur la première ligne, la rangée de boutons dessous ; contact et CV en tête de rangée,
+     visibles sans faire glisser. */
+  .more { order: 1; margin-left: auto; }
+  nav { order: 2; margin-left: 0; }
+  nav .nav-contact { order: -2; }
+  nav .nav-cv { order: -1; }
+  .banner { margin-top: 8px; padding: 10px 10px 6px; }
+  .banner-tag { font-size: 0.75em; margin-top: 4px; padding-left: 40px; }
+
+  /* skills : « 17 » au lieu de « 17 projets », et une case de logo plus étroite. */
+  .bar-unit { display: none; }
+  .icon-slot { width: 2.6ch; padding-left: 0; }
+
+  /* experience / education : la date sur sa ligne, le titre en dessous. */
+  .job-head .gap { display: none; }
+  .job-head .title { display: block; }
+}
+
+/* Parcours : pictogramme pixel art du métier devant la date, et les outils du poste en petit sous l'entreprise,
+   noms en gris pour ne pas voler la vedette aux réalisations (les puces). */
+.job-icon { display: inline-block; width: 3ch; color: var(--cyan); }
+/* Pixels à peu près carrés, posés sur la ligne de base comme une lettre. */
+/* Logos en couleurs (brandLogos.js) : leurs propres couleurs ; les formes sans couleur prennent celle du texte. */
+.tech-icon.is-color { fill: var(--fg); }
+.pixel-icon { width: 1.05em; height: 1.05em; fill: currentColor; vertical-align: -0.15em; }
+.job-stack { font-size: 0.92em; color: var(--dim); margin: 2px 0 4px; }
+@media (max-width: 500px) {
+  /* Sur mobile le titre passe sous la date : on l'aligne sur la date, pas sous le pictogramme. */
+  .job-head .title { padding-left: 3ch; }
+}
+
+/* contact : logo, libellé (pas cliquable, donc pas souligné), adresse, et « copier » pour l'e-mail. */
+.contact-intro { color: var(--strong); }
+.contact-row { display: flex; align-items: baseline; flex-wrap: wrap; column-gap: 0; }
+.contact-row .icon-slot { flex: none; }
+.contact-label { flex: none; width: 10ch; color: var(--blue); }
+.contact-row a { overflow-wrap: anywhere; }
+.copy {
+  margin-left: 1.5ch; padding: 0 0.8ch; font: inherit; font-size: 0.85em; cursor: pointer;
+  color: var(--dim); background: none; border: 1px solid var(--dim); border-radius: 3px;
+}
+.copy:hover { color: var(--fg); border-color: var(--fg); }
+.copy.is-done { color: var(--green); border-color: var(--green); }
+@media (max-width: 500px) {
+  /* Sur mobile, l'adresse passe sous le libellé, alignée dessus : la longue URL LinkedIn tient sans se couper. */
+  /* « copier » remonte à côté du libellé (order), au lieu de rester seul sur une troisième ligne. */
+  .contact-row a { order: 2; flex-basis: 100%; padding-left: 2.6ch; }
+  .contact-row .copy { order: 1; margin-left: 0; }
+}
+
+/* Formulaire de contact façon terminal : libellé, chevron, champ souligné en pointillés. */
+/* display: block : la règle générale `form` (la ligne de saisie du terminal) est en flex. */
+.contact-form { display: block; margin-top: 20px; max-width: 72ch; white-space: normal; }
+.form-title { color: var(--strong); margin-bottom: 6px; }
+.form-row { display: flex; align-items: baseline; gap: 1ch; padding: 3px 0; cursor: text; }
+.form-label { flex: none; width: 10ch; color: var(--blue); }
+.form-arrow { flex: none; color: var(--accent); }
+.form-field { flex: 1; min-width: 0; display: flex; }
+.contact-form input, .contact-form textarea {
+  flex: 1; width: 100%; min-width: 0; font: inherit; color: var(--strong); background: none; padding: 2px 0;
+  border: 0; border-bottom: 1px dashed var(--dim); border-radius: 0; outline: 0; caret-color: var(--accent);
+}
+.contact-form textarea { resize: vertical; min-height: 5.5em; line-height: 1.5; border: 1px dashed var(--dim); padding: 4px 6px; }
+.contact-form input:focus, .contact-form textarea:focus { border-color: var(--accent); }
+.contact-form input::placeholder { color: var(--dim); opacity: 0.7; }
+.contact-form :disabled { opacity: 0.6; }
+.form-trap { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.form-footer { display: flex; align-items: center; gap: 2ch; margin-top: 10px; }
+.form-footer .action { font: inherit; cursor: pointer; background: none; }
+.form-footer .action:disabled { cursor: wait; }
+.form-count { font-size: 0.85em; }
+.form-status { min-height: 1.6em; margin-top: 6px; }
+@media (max-width: 500px) {
+  /* Le libellé passe au-dessus du champ : toute la largeur pour écrire. */
+  .form-row { flex-wrap: wrap; }
+  .form-label { width: auto; }
+  .form-field { flex-basis: 100%; }
+}
+@media (pointer: coarse) {
+  /* IMPORTANT : même astuce que la saisie du terminal. iOS zoome sur tout champ en dessous de 16px ;
+     on garde donc 16px et on réduit l'affichage aux 3/4 (= 12px, la taille du texte mobile).
+     Le transform ne change pas la place occupée : largeur à 133 % et marges négatives rattrapent l'écart. */
+  .form-field { overflow: hidden; }
+  .contact-form input, .contact-form textarea {
+    flex: none; width: 133.333%; font-size: 16px; transform: scale(0.75); transform-origin: top left;
+  }
+  .contact-form input { height: 28px; margin-bottom: -7px; }
+  .contact-form textarea { height: 140px; min-height: 0; margin-bottom: -35px; resize: none; }
+}
+
+/* ---------- Portrait ASCII (page about) ---------- */
+/* Le conteneur donne la largeur ; la police en découle : largeur / (colonnes × chasse de Cascadia, 0,586).
+   IMPORTANT : line-height 1, car le portrait est calculé pour une cellule de 0,586 × 1
+   (scripts/make-portrait.py, RATIO). Police à chasse fixe imposée pour la même raison. */
+.portrait { container-type: inline-size; width: 100%; margin: 4px 0 12px; }
+.portrait pre {
+  margin: 0; overflow: hidden; white-space: pre; line-height: 1;
+  font-family: 'Cascadia Code Variable', Consolas, Menlo, monospace;
+  font-size: calc(100cqi / (var(--cols) * 0.586));
+}
+/* Thème clair : les couleurs, éclaircies pour le fond noir, sont assombries pour le fond papier. */
+:root[data-theme='clair'] .portrait pre { filter: brightness(0.55) saturate(1.3); }
+/* Ordinateur : à droite, le texte de présentation coule à côté. */
+@media (min-width: 900px) {
+  .portrait { float: right; width: 280px; margin: 4px 0 12px 20px; }
+}
+/* La sortie d'une commande contient son flottant : la suivante ne remonte pas à côté du portrait. */
+main section { display: flow-root; }
+
+/* ---------- Accueil : cartes de projets, avis, services ---------- */
+.section-title { color: var(--purple); font-weight: 700; }
+/* Trois colonnes sur ordinateur, une seule sur téléphone ; même hauteur de vignette pour un alignement net. */
+.project-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; margin: 8px 0 6px; }
+.project-card {
+  display: flex; flex-direction: column; gap: 2px; padding: 0 0 10px; overflow: hidden; text-align: left;
+  font: inherit; color: var(--fg); background: color-mix(in srgb, var(--dim) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--dim) 40%, transparent); border-radius: 6px; cursor: pointer;
+  transition: border-color 0.12s, transform 0.12s;
+}
+.project-card:hover, .project-card:focus-visible { border-color: var(--purple); transform: translateY(-2px); outline: none; }
+.project-card img {
+  width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top left; margin-bottom: 6px;
+  border-bottom: 1px solid color-mix(in srgb, var(--dim) 30%, transparent);
+}
+.project-card > span { padding-inline: 10px; }
+.project-card-name { color: var(--strong); font-weight: 700; }
+.project-card-kind { color: var(--blue); font-size: 0.92em; }
+.project-card-goal { color: var(--dim); font-size: 0.92em; line-height: 1.45; margin-top: 2px; }
+/* Téléphone : cartes compactes, vignette à gauche, texte à droite ; trois cartes tiennent sur un écran. */
+@media (max-width: 599px) {
+  .project-card { display: grid; grid-template-columns: 96px 1fr; grid-auto-rows: min-content; column-gap: 10px; padding: 8px; }
+  .project-card img { grid-row: 1 / span 3; aspect-ratio: 4 / 3; height: auto; margin: 0; border: 1px solid color-mix(in srgb, var(--dim) 30%, transparent); border-radius: 3px; }
+  .project-card > span { padding-inline: 0; }
+}
+.impact { margin: 4px 0; }
+.quote { font-style: italic; margin-top: 8px; }
+
+/* ---------- Décor (Backdrop.jsx) : CRT, ciel, baobabs, code qui défile ---------- */
+/* IMPORTANT : fixe et sous le terminal (z-index), sans aucun clic, et très atténué. */
+.backdrop { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+/* Grille de points, comme un écran à phosphore vu de près. */
+.backdrop {
+  background-image: radial-gradient(color-mix(in srgb, var(--dim) 28%, transparent) 1px, transparent 1.2px);
+  background-size: 22px 22px;
+}
+/* Lignes de balayage puis vignette assombrie sur les bords. */
+.backdrop::before, .backdrop::after { content: ''; position: absolute; inset: 0; z-index: 3; }
+.backdrop::before { background: repeating-linear-gradient(to bottom, rgb(0 0 0 / 0.14) 0 1px, transparent 1px 3px); }
+.backdrop::after { background: radial-gradient(ellipse at center, transparent 45%, rgb(0 0 0 / 0.5) 100%); }
+:root[data-theme='clair'] .backdrop::before { background: repeating-linear-gradient(to bottom, rgb(0 0 0 / 0.035) 0 1px, transparent 1px 3px); }
+:root[data-theme='clair'] .backdrop::after { background: radial-gradient(ellipse at center, transparent 55%, rgb(0 0 0 / 0.12) 100%); }
+
+.stars span { position: absolute; background: var(--strong); opacity: 0.35; }
+.stars .twinkle { animation: star-twinkle 5s steps(2) infinite; }
+@keyframes star-twinkle { 50% { opacity: 0.08; } }
+/* De jour, pas d'étoiles. */
+:root[data-theme='clair'] .stars { display: none; }
+
+.baobabs { position: absolute; z-index: 2; inset: auto 0 0; height: 420px; }
+/* Art ASCII : couleur atténuée, posé sur le bas de l'écran. Police à chasse fixe imposée pour garder les proportions. */
+/* Une rangée par côté, collée au bord ; elle déborde sous le terminal (overflow caché) plutôt que de se tasser. */
+.baobab-row { position: absolute; bottom: 0; width: 50%; display: flex; align-items: flex-end; overflow: hidden; }
+.baobab-left { left: 0; }
+.baobab-right { right: 0; flex-direction: row-reverse; }
+/* Profondeur : la rangée du fond est plus haute (sur l'horizon) et plus pâle, décalée d'un demi-arbre. */
+.baobab-back { bottom: 70px; opacity: 0.32; padding-inline: 60px; }
+.baobab-front { opacity: 0.85; }
+.baobabs pre {
+  flex: none; margin: 0; font-family: 'Cascadia Code Variable', Consolas, Menlo, monospace;
+  color: var(--dim); white-space: pre;
+}
+
+.code-layer { position: absolute; inset: 0; z-index: 1; mask-image: linear-gradient(to bottom, #000 45%, transparent 75%); }
+.code-rain { position: absolute; top: 0; animation: code-scroll 240s linear infinite; }
+.code-rain pre { font-size: 11px; line-height: 1.7; color: var(--dim); opacity: 0.16; white-space: pre; }
+@keyframes code-scroll { from { transform: translateY(0); } to { transform: translateY(-50%); } }
+
+/* ---------- Mise en page : terminal façon moniteur, panneaux de chaque côté ---------- */
+.layout { position: relative; z-index: 1; }
+@media (min-width: 900px) {
+  /* Le terminal devient un écran posé sur le décor : fond plein et bords fins, sans halo (il délavait les marges). */
+  .terminal {
+    background: var(--bg);
+    border-inline: 1px solid color-mix(in srgb, var(--dim) 30%, transparent);
+  }
+}
+.side { display: none; }
+@media (min-width: 1100px) {
+  .layout { display: grid; grid-template-columns: minmax(170px, 1fr) minmax(0, 860px) minmax(170px, 1fr); gap: 24px; padding-inline: 16px; }
+  .terminal { width: 100%; }
+  .side { display: flex; flex-direction: column; gap: 18px; padding-top: 70px; height: 100vh; height: 100dvh; position: sticky; top: 0; }
+  .side-left { justify-self: end; }
+  .side-right { justify-self: start; }
+  .side .panel { width: min(230px, 100%); }
+}
+.panel {
+  position: relative; padding: 14px 12px 10px; font-size: 0.92em;
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  border: 1px solid color-mix(in srgb, var(--dim) 45%, transparent); border-radius: 6px;
+}
+/* Titre incrusté dans la bordure, comme les cadres des outils en ligne de commande. */
+.panel-title {
+  position: absolute; top: -0.75em; left: 10px; display: flex; align-items: center; gap: 0.6ch; padding: 0 6px;
+  font: inherit; font-weight: 700; line-height: 1.5; color: var(--purple); background: var(--bg);
+}
+/* Icône de titre : même taille pour toutes les cartes. */
+.panel-title .panel-title-icon { display: block; width: 1.1em; height: 1.1em; }
+.panel p { line-height: 1.55; overflow-wrap: anywhere; }
+.panel .strong { color: var(--strong); font-weight: 700; }
+.panel-clock { font-size: 2em; line-height: 1.2; color: var(--strong); font-variant-numeric: tabular-nums; }
+.status-dot { animation: star-twinkle 2.4s steps(2) infinite; }
+/* Lignes à icône (stack, langues) : même colonne d'icône partout, nom extensible, valeur à droite. */
+.panel .panel-row { display: flex; align-items: center; gap: 0.8ch; white-space: nowrap; overflow-wrap: normal; }
+.panel-row > span:nth-child(2) { flex: 1; overflow: hidden; text-overflow: ellipsis; }
+.row-icon { flex: none; width: 1.6em; display: flex; justify-content: center; align-items: center; }
+.row-icon .tech-icon { width: 1.1em; height: 1.1em; vertical-align: 0; }
+/* Drapeau : même encombrement que les logos (largeur de la colonne), sans cadre. */
+.flag { display: block; width: 1.5em; height: 0.9em; }
+/* Thème clair : une ombre diffuse (pas un cadre) détache le blanc du drapeau malgache du fond papier. */
+:root[data-theme='clair'] .flag { filter: drop-shadow(0 0 1px rgb(0 0 0 / 0.45)); }
+/* Boutons des panneaux : même famille que ceux du haut (cadre fin, survol violet), flèche en couleur. */
+.panel-link {
+  display: inline-flex; align-items: center; gap: 0.8ch; margin-top: 8px; padding: 3px 10px;
+  color: var(--fg); border: 1px solid color-mix(in srgb, var(--dim) 50%, transparent); border-radius: 4px;
+  transition: background-color 0.12s, color 0.12s, border-color 0.12s;
+}
+.panel-link .arrow { color: var(--purple); }
+.panel-link:hover, .panel-link:focus-visible { color: var(--bg); background: var(--purple); border-color: var(--purple); outline: none; }
+.panel-link:hover .arrow, .panel-link:focus-visible .arrow { color: inherit; }
+/* Contact en vert, comme dans la barre du haut. */
+.panel-link.is-primary { color: var(--green); border-color: var(--green); }
+.panel-link.is-primary .arrow { color: inherit; }
+.panel-link.is-primary:hover, .panel-link.is-primary:focus-visible { color: var(--bg); background: var(--green); border-color: var(--green); }
+
+/* Téléphone et petit écran : seulement la grille de points et les étoiles, rien qui passe sous le texte. */
+@media (max-width: 899px) {
+  .baobabs, .code-rain { display: none; }
+  .backdrop::after { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .code-rain, .stars .twinkle, .status-dot { animation: none; }
+}

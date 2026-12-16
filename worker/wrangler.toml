@@ -1,0 +1,20 @@
+# Worker du chat de Koto. Déploiement : voir worker/README.md.
+name = "koto"
+main = "koto.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+# Pages autorisées à parler à Koto (origines exactes, séparées par des virgules, sans « / » final).
+# IMPORTANT : pas de localhost ici ; en local, `wrangler dev` lit .dev.vars, qui le remplace.
+ALLOWED_ORIGINS = "https://mirantoharison.github.io"
+# Modèle OpenAI : un petit modèle suffit pour répondre sur un portfolio.
+OPENAI_MODEL = "gpt-6-luna"
+
+# 8 messages par minute et par adresse IP : une vraie conversation passe, un robot non.
+[[ratelimits]]
+name = "KOTO_LIMITER"
+namespace_id = "1001"
+
+  [ratelimits.simple]
+  limit = 8
+  period = 60

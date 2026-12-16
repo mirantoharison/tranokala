@@ -1,6 +1,7 @@
 import { BANNER } from './data.js';
 import { getProfile } from './content.js';
 import { getCurrentLang } from './i18n.js';
+import Mascot from './Mascot.jsx';
 
 // Police 5×5 maison : un dessin vectoriel reste net à toutes les tailles,
 // alors qu'une bannière en caractères ASCII se casse sur mobile.
@@ -66,6 +67,7 @@ export default function Banner() {
         <g fill="url(#banner-gradient)" shapeRendering="crispEdges"><Letters /></g>
       </svg>
       <p className="banner-tag"><span className="dim">{getProfile(getCurrentLang()).role}</span></p>
+      <Mascot />
     </div>
   );
 }

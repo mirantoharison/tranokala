@@ -40,15 +40,22 @@ export function useProgress(durationMs, isInitiallyDone = false) {
  * @param {{percent: number, cells?: number, label?: string}} props
  *   cells = longueur maximale, en caractères ; label remplace le pourcentage affiché.
  */
-export function Bar({ percent, cells = BAR_CELLS, label }) {
+/**
+ * @param {{percent: number, cells?: number, label?: string, unit?: string}} props
+ *   unit : mot après le libellé (« projets »), masqué sur mobile où la ligne n'a pas la place.
+ */
+export function Bar({ percent, cells = BAR_CELLS, label, unit }) {
   return (
-    <span className="bar" aria-label={label ?? `${percent} %`} role="img">
+    <span className="bar" aria-label={label ? [label, unit].filter(Boolean).join(' ') : `${percent} %`} role="img">
       <span className="dim" aria-hidden="true">[</span>
       <span className="bar-track" style={{ '--cells': cells }} aria-hidden="true">
         <span className="bar-fill" style={{ width: `${percent}%` }} />
       </span>
       <span className="dim" aria-hidden="true">]</span>
-      <span aria-hidden="true">{label ? ` ${label}` : ` ${String(percent).padStart(3)}%`}</span>
+      <span aria-hidden="true">
+        {label ? ` ${label}` : ` ${String(percent).padStart(3)}%`}
+        {unit && <span className="bar-unit"> {unit}</span>}
+      </span>
     </span>
   );
 }

@@ -3,16 +3,90 @@
 // Une clé absente ici retombe sur le texte français (voir content.js).
 
 export const PROFILE_EN = {
-  role: 'Full-stack developer — web, desktop and mobile',
+  role: 'Full-stack & automation developer — web, desktop and mobile',
+  pitch: 'I automate repetitive work and build web, desktop and mobile apps from A to Z.',
   about: [
-    'I build complete applications, from the interface down to the database.',
-    'Web with React and TypeScript, desktop with Tauri, mobile with Capacitor.',
-    'Server side: Node.js, Go, SQLite and PostgreSQL.',
-    'End-to-end projects: AI voice agents, CRM, automation, carpooling, a game.',
-    'What I enjoy most: automating repetitive work with tools that are simple to run.',
+    'Hi, I’m Miranto 👋 Full-stack developer in Antsirabe, up in the Highlands of Madagascar.',
+    'My favourite thing: spotting a repetitive task and turning it into a workflow that runs on its own. Power Automate, n8n, APIs and webhooks, so humans can focus on the rest.',
+    'I also love building apps from A to Z: React and TypeScript up front, Node.js or Go behind, Tauri for desktop, Capacitor for mobile.',
+    'At Eufonie since 2024, I’ve had AI voice agents answer the phone, got Teams and Slack talking to each other, and taught robots to read Google Maps.',
+    'In the evening I code for fun: a parental control app that doesn’t spy, a Malagasy music player, a pixel-art castaway game…',
+    'Away from the keyboard: a sudoku grid, online games with my university friends, and basketball to stretch my legs.',
+    'The little lemur up there? That’s Koto, my coworker. He reads a lot, and sleeps even more.',
+    'Got a process to automate or an idea to launch? Drop me a line, I reply fast ☕',
   ],
-  location: '',
-  availability: '',
+  location: 'Antsirabe, Madagascar',
+  availability: 'remote only',
+  languages: 'Malagasy (native), French (B2), English (B1)',
+  hobbies: '',
+  responseTime: 'reply within 24 h',
+  services: [
+    'Automate a repetitive task: Power Automate or n8n workflows, scripts, connecting your tools together.',
+    'Build a custom web app: internal tool, CRM, dashboard.',
+    'Develop a desktop (Tauri) or mobile (Capacitor) app.',
+    'Plug AI into your tools: voice agents, ChatGPT API.',
+  ],
+};
+
+// Groupes de TOOLS (data.js) : seuls les noms des groupes se traduisent.
+export const TOOL_GROUPS_EN = {
+  'low-code & intégration': 'low-code & integration',
+  'autres technos': 'other tech',
+  'design & gestion': 'design & project management',
+};
+
+export const EXPERIENCE_EN = {
+  'voice-ai': {
+    period: 'Mar 2026 – now',
+    title: 'AI voice agent developer',
+    stack: ['Prompts', 'AI tools', 'REST APIs', 'Email & SMS'],
+    points: [
+      'AI voice agents on a specialised French platform: configuration, prompt design and tuning, AI tools, external API integration, voice testing.',
+      'Automated overflow calls and greeting messages: requests are qualified, then forwarded by email or SMS according to each company’s CRM.',
+      'Results: 95% compliance of agents in production, +30 to 45% pick-up rate.',
+    ],
+  },
+  n8n: {
+    period: 'Dec 2025 – now',
+    title: 'n8n developer',
+    points: [
+      'n8n integration relaying messages between Microsoft Teams and Slack: bots, scopes, permissions and sync workflows.',
+      'First n8n project after Power Automate: APIs, webhooks, authentication, cross-application flows.',
+    ],
+  },
+  'power-platform': {
+    period: 'Sep 2024 – now',
+    title: 'Web developer — Power Platform',
+    points: [
+      'React CRM interfaces for call and lead management, on Dynamics 365 (Model-Driven Apps) and Dataverse.',
+      'Power Automate workflows (CSV ingestion, normalisation, orchestration) and API enrichment: Sirene, Google Places, Pages Jaunes, LinkedIn.',
+      'ChatGPT API to write call summaries and analyse performance, in real time and in batch.',
+    ],
+  },
+  scraping: {
+    period: 'Sep 2024 – now',
+    company: 'Eufonie, client EFFILOCAL · Antsirabe',
+    title: 'Web developer — scraping',
+    points: [
+      'Scalable scraping applications (Google My Business data), React and Refine front end.',
+      'TypeScript / Express services orchestrating Puppeteer and BullMQ queues: scraping → queue → processing → API → UI, with retries and volume handling.',
+    ],
+  },
+  qa: {
+    period: 'Feb 2024 – Sep 2024',
+    company: 'Eufonie, client Zen Garden Apps · remote',
+    title: 'QA tester',
+    stack: ['Mobile games', 'Jira', 'AppLovin'],
+    points: [
+      'Mobile game testing against detailed specs, bug tracking in Jira, moderation via AppLovin, competitive benchmarks.',
+    ],
+  },
+};
+
+export const EDUCATION_EN = {
+  master: { period: 'Dec 2023', school: 'ASJA University, Antsirabe', title: 'Master’s degree in software engineering', note: 'with honours' },
+  iot: { period: 'Apr 2023', school: 'Internet Society, Madagascar chapter', title: 'Internet of Things (IoT) training' },
+  licence: { period: 'Dec 2021', school: 'ASJA University, Antsirabe', title: 'Bachelor’s degree in application development', note: 'with honours' },
 };
 
 export const PROJECTS_EN = {
@@ -64,6 +138,14 @@ export const PROJECTS_EN = {
     tech: 'Tauri 2 + React, embedded Express and SQLite backend, slimmed-down LGPL ffmpeg.',
     captions: ['player', 'transcoding', 'keyboard shortcuts'],
   },
+  baridi: {
+    title: 'Baridi — fan control for ASUS laptops',
+    description: 'Baridi drives the fans of an ASUS laptop on Windows, where the vendor tool had stopped working. A Go controller, installable as a Windows service, exposes a local API; a React interface in a Tauri shell shows the temperature and fan status.',
+    goal: 'Take back control of the fans when the vendor tool fails.',
+    features: 'CPU temperature, two fans, CPU and GPU, Windows service.',
+    tech: 'Go controller (local API, Windows service), React + shadcn/ui interface in Tauri.',
+    captions: ['Info page: temperatures and fans'],
+  },
   scrapers: {
     title: 'Google Maps and data.gouv scrapers',
     description: 'Three command-line tools to build company databases: Google Maps reviews, the French “Recherche d’entreprises” API, and a final Excel workbook. SQLite and streaming exports let them handle large volumes.',
@@ -79,5 +161,21 @@ export const PROJECTS_EN = {
     features: 'Building, production chains, land and naval battles, chapter-based story.',
     tech: 'A single framework-free HTML/JavaScript file, packaged for Android with Capacitor.',
     captions: ['town', 'battle', 'world map', 'story', 'war list', 'army'],
+  },
+  kingrail: {
+    title: 'Kingrail — railway board game',
+    description: 'Kingrail is a railway board game for 2 to 4 players, on a map generated for every game. Take control of stations, build toll tracks and manage your money through events, delivery contracts and a ghost train, against the AI or online with friends.',
+    goal: 'A complete board game, playable solo against the AI or with friends online.',
+    features: 'Generated map, AI players, peer-to-peer multiplayer with a room code, guided tutorial, synthesized music, Android app.',
+    tech: 'Framework-free JavaScript, separate rules engine, PeerJS (WebRTC), Web Audio, Capacitor for Android.',
+    captions: ['home screen', 'game setup', 'player card on the map', 'on the way to the destination'],
+  },
+  tranokala: {
+    title: 'Tranokala — this portfolio',
+    description: 'The site you are browsing: a terminal-style portfolio with buttons for those who don’t type commands, generated ASCII-art baobabs, a pixel-art lemur called Koto and a contact form.',
+    goal: 'Show my work simply for everyone, and playfully for the curious.',
+    features: 'Commands and buttons, project screenshots, themes and fonts, French and English, contact form, chat with Koto.',
+    tech: 'React 19 and Vite, procedural ASCII art, Cloudflare Worker for the chat, GitHub Pages deployment.',
+    captions: ['home screen', 'project page', 'skills', 'contact and form', 'light theme'],
   },
 };

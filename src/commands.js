@@ -1,12 +1,15 @@
-import { SKILLS, CONTACT, CV_FILE } from './data.js';
-import { getProfile, getProjects } from './content.js';
+import { SKILLS, CONTACT, CV_FILE, CV_INFO, TESTIMONIALS } from './data.js';
+import { getEducation, getExperience, getProfile, getProjects, getTools } from './content.js';
 import { FONTS, FONT_NAMES } from './fonts.js';
 import { LANGS, getCurrentLang, setCurrentLang, t } from './i18n.js';
+import { KOTO_URL } from './koto.js';
 
 // Les barres de compétences sont relatives à la technologie la plus utilisée.
 const MAX_SKILL_COUNT = Math.max(...Object.values(SKILLS).flatMap(Object.values));
 
 export const THEMES = ['neon', 'monokai', 'vert', 'ambre', 'clair'];
+// Décor de fond (baobabs, étoiles, code qui défile, effet CRT) : « off » pour un fond calme et uni.
+export const DECORS = ['on', 'off'];
 
 /** Ligne de sortie. `cmd` la rend cliquable, `url` en fait un lien. */
 const line = (text, extra = {}) => ({ text, ...extra });
@@ -39,7 +42,7 @@ const projectList = () => {
   const width = Math.max(...list.map((p) => p.title.length));
   return [
     ...list.map((p) =>
-      parts([[`  ${p.id.padEnd(12)}`, 'blue'], [p.title.padEnd(width)], [`  ${p.stack.slice(0, 3).join(' · ')}`, 'dim']], { cmd: `projects ${p.id}`, tone: 'project-row' }),
+      parts([[`  ${p.id.padEnd(12)}`, 'blue'], [p.title.padEnd(width)], [{ stack: p.stack.slice(0, 3) }, 'dim']], { cmd: `projects ${p.id}`, tone: 'project-row' }),
     ),
     line(t().projectHint, { tone: 'dim' }),
   ];
@@ -53,6 +56,9 @@ function projectDetail(id) {
     { loader: t().loading(project.id) },
     line(project.title, { tone: 'title' }),
     line(project.description, { tone: 'description' }),
+    ...(project.impact ? [parts([[t().impact, 'green'], [project.impact]], { tone: 'impact' })] : []),
+    // Jeux : le bouton « jouer » avant les captures, c'est ce que le visiteur veut faire en premier.
+    ...(project.isGame && project.url ? [{ actions: [{ label: t().play, url: project.url, isPrimary: true }] }] : []),
     ...(project.shots?.length ? [{ shots: project.shots }] : []),
     step('01/03', goal, project.goal),
     step('02/03', features, project.features),
@@ -64,15 +70,74 @@ function projectDetail(id) {
   ];
 }
 
-const cvLines = () =>
-  CV_FILE
-    ? [line(t().cvReady, { tone: 'dim' }), parts([['  ↓ ', 'green'], [t().cvDownload]], { url: publicUrl(CV_FILE), download: true })]
-    : [line(t().cvMissing, { tone: 'dim' }), line(t().toContact, { cmd: 'contact', isNav: true })];
+/** Avis : citation puis auteur. Rien si TESTIMONIALS est vide (data.js). */
+const testimonialLines = () => (TESTIMONIALS.length ? [
+  line(t().testimonials, { tone: 'section-title entry-head' }),
+  ...TESTIMONIALS.flatMap((item) => [
+    line(`« ${item.quote} »`, { tone: 'quote' }),
+    line(`— ${[item.author, item.role].filter(Boolean).join(', ')}`, { tone: 'dim quote-by' }),
+  ]),
+] : []);
+
+/** Puce de liste. La classe `bullet` aligne les lignes suivantes sous le texte, pas sous la puce. */
+const bullet = (text) => parts([['• ', 'green'], [text]], { tone: 'bullet' });
+
+function experienceLines() {
+  return [
+    ...getExperience(getCurrentLang()).flatMap((job, i) => [
+      parts([[{ pixel: job.icon }, 'job-icon'], [job.period, 'purple'], ['  ', 'gap'], [job.title, 'title']], { tone: i ? 'job-head entry-head' : 'job-head' }),
+      line(job.company, { tone: 'dim' }),
+      ...(job.stack?.length ? [{ tags: job.stack, tone: 'job-stack' }] : []),
+      ...job.points.map(bullet),
+    ]),
+    line(t().toEducation, { cmd: 'education', isNav: true }),
+  ];
+}
+
+function educationLines() {
+  return [
+    ...getEducation(getCurrentLang()).flatMap((degree, i) => [
+      parts([[{ pixel: degree.icon }, 'job-icon'], [degree.period, 'purple'], ['  ', 'gap'], [degree.title, 'title']], { tone: i ? 'job-head entry-head' : 'job-head' }),
+      parts([[degree.school, 'dim'], ...(degree.note ? [[` · ${degree.note}`, 'green']] : [])]),
+    ]),
+    line(t().toExperience, { cmd: 'experience', isNav: true }),
+  ];
+}
+
+/**
+ * Fiche du CV, façon `ls -l` : le fichier et son poids, un résumé pour savoir ce qu'on va lire,
+ * puis deux vrais boutons (télécharger, ouvrir dans un onglet) plutôt qu'un lien perdu dans le texte.
+ */
+function cvLines() {
+  if (!CV_FILE) return [line(t().cvMissing, { tone: 'dim' }), line(t().toContact, { cmd: 'contact', isNav: true })];
+  const lang = getCurrentLang();
+  const [job] = getExperience(lang);
+  const [degree] = getEducation(lang);
+  const url = publicUrl(CV_FILE);
+  const row = (label, value) => parts([[`  ${label.padEnd(12)}`, 'blue'], [value]], { tone: 'kv' });
+  return [
+    parts([['-r--r--r--  ', 'dim cv-perm'], [CV_FILE, 'green bold']], { tone: 'cv-file' }),
+    line(t().cvMeta(CV_INFO.pages, CV_INFO.sizeKb), { tone: 'dim' }),
+    line(t().cvSummary, { tone: 'title entry-head' }),
+    row(t().cvJob, `${job.title} · ${job.company.split(' · ')[0]}`),
+    row(t().cvEducation, [degree.title, degree.note].filter(Boolean).join(' · ')),
+    row(t().cvLangs, profile().languages),
+    {
+      actions: [
+        { label: `↓ ${t().cvDownload}`, url, download: CV_FILE, isPrimary: true },
+        { label: `↗ ${t().cvOpen}`, url },
+      ],
+    },
+    line(t().toExperience, { cmd: 'experience', isNav: true }),
+  ];
+}
 
 // Fichiers que `ls` affiche et que `cat` sait ouvrir.
 const FILES = {
   'projects/': 'projects',
   'about.txt': 'about',
+  'experience.log': 'experience',
+  'education.txt': 'education',
   'skills.sh': 'skills',
   'contact.md': 'contact',
   'cv.pdf': 'cv',
@@ -86,12 +151,14 @@ const FILE_COLORS = { 'projects/': 'blue', 'hire-me.zip': 'purple', 'cv.pdf': 'g
  * et l'autocomplétion en découlent. `run(arg, ctx)` retourne les lignes à afficher.
  * - isHidden : absente de l'aide, des boutons et de l'autocomplétion (commandes « surprise ») ;
  * - inNav : false pour la garder hors de la barre de boutons (accessible par l'aide) ;
+ * - inMenu : bouton rangé dans le menu ⚙ plutôt que dans la barre (outils : aide, réglages…) ;
  * - isPage : sortie qu'on peut partager par un lien (#projects/haika), voir App.jsx.
  * La description affichée vient de i18n.js (t().desc[nom]).
  */
 export const COMMANDS = {
   help: {
     isPage: true,
+    inMenu: true,
     run: () =>
       Object.entries(COMMANDS)
         .filter(([, c]) => !c.isHidden)
@@ -102,11 +169,20 @@ export const COMMANDS = {
     run: () => {
       const p = profile();
       return [
+        // Ma photo en art ASCII : à droite du texte sur ordinateur, au-dessus sur téléphone.
+        { portrait: true },
         line(p.name, { tone: 'title' }),
         line(p.role, { tone: 'dim' }),
-        ...p.about.map((text) => line(text)),
-        ...(p.location ? [parts([[t().location, 'blue'], [p.location]])] : []),
+        // Première ligne mise en avant (le « salut »), puis des paragraphes aérés : c'est un texte à lire,
+        // pas une sortie de commande. Les infos pratiques suivent, séparées par un espace.
+        ...p.about.map((text, i) => line(text, { tone: i ? 'para' : 'para greeting' })),
+        ...(p.location ? [parts([[t().location, 'blue'], [p.location]], { tone: 'entry-head' })] : []),
         ...(p.availability ? [parts([[t().availability, 'blue'], [p.availability]])] : []),
+        ...(p.languages ? [parts([[t().languages, 'blue'], [p.languages]])] : []),
+        ...(p.hobbies ? [parts([[t().hobbies, 'blue'], [p.hobbies]])] : []),
+        ...testimonialLines(),
+        line(t().toExperience, { cmd: 'experience', isNav: true }),
+        line(t().toContact, { cmd: 'contact', isNav: true }),
       ];
     },
   },
@@ -115,20 +191,54 @@ export const COMMANDS = {
     args: () => projects().map((p) => p.id),
     run: (arg) => (arg ? projectDetail(arg) : projectList()),
   },
+  experience: {
+    isPage: true,
+    run: experienceLines,
+  },
+  education: {
+    isPage: true,
+    inNav: false,
+    run: educationLines,
+  },
   skills: {
     isPage: true,
     run: () =>
-      Object.entries(SKILLS).flatMap(([group, skills]) => [
-        parts([['▸ ', 'purple'], [t().skillGroups[group] ?? group]]),
+      // skill-group : un peu d'air avant chaque section, sauf la première (collée à la commande).
+      Object.entries(SKILLS).flatMap(([group, skills], i) => [
+        parts([['▸ ', 'purple'], [t().skillGroups[group] ?? group]], i ? { tone: 'skill-group' } : {}),
         ...Object.entries(skills).map(([name, count]) => ({ skill: { name, count, max: MAX_SKILL_COUNT } })),
-      ]),
+      ]).concat(
+        line(t().toolsIntro, { tone: 'dim entry-head' }),
+        getTools(getCurrentLang()).flatMap(([group, items], i) => [
+          parts([['▸ ', 'purple'], [group]], i ? { tone: 'skill-group' } : {}),
+          { tags: items },
+        ]),
+      ),
   },
   contact: {
     isPage: true,
     run: () => {
       const filled = CONTACT.filter((c) => c.text);
       if (!filled.length) return [line(t().contactEmpty, { tone: 'dim' })];
-      return filled.map((c) => parts([[`  ${c.label.padEnd(12)}`, 'blue'], [c.text]], { url: c.url }));
+      const profile = getProfile(getCurrentLang());
+      const email = filled.find((c) => c.url.startsWith('mailto:'));
+      return [
+        line(t().contactIntro, { tone: 'contact-intro' }),
+        // Ce que je propose, avant les moyens de me joindre : le visiteur sait s'il est au bon endroit.
+        ...(profile.services?.length ? [
+          line(t().services, { tone: 'section-title' }),
+          ...profile.services.map(bullet),
+        ] : []),
+        ...filled.map((c, i) => ({ contact: c, tone: i ? '' : 'entry-head' })),
+        line([t().contactWhere(profile.location, profile.availability), profile.responseTime].filter(Boolean).join(' · '), { tone: 'dim entry-head' }),
+        {
+          actions: [
+            ...(email ? [{ label: t().contactWrite, url: email.url, isPrimary: true }] : []),
+            ...(CV_FILE ? [{ label: `${t().cvDownload} cv`, url: CV_FILE, download: CV_FILE }] : []),
+          ],
+        },
+        { contactForm: true },
+      ];
     },
   },
   cv: {
@@ -136,7 +246,7 @@ export const COMMANDS = {
     run: cvLines,
   },
   neofetch: {
-    inNav: false,
+    inMenu: true,
     run: (_arg, { theme, font }) => {
       const neo = t().neo;
       return [
@@ -165,17 +275,45 @@ export const COMMANDS = {
       },
     ],
   },
+  koto: {
+    // Ouvre la discussion : App bascule la saisie vers Koto jusqu'à `exit`.
+    // Pas de bouton tant que le Worker n'est pas branché (la commande reste dans l'aide).
+    inNav: Boolean(KOTO_URL),
+    run: (_arg, { startChat }) => {
+      if (!KOTO_URL) return [line(t().kotoOff, { tone: 'dim' })];
+      startChat();
+      return [
+        parts([['koto › ', 'green bold'], [t().kotoHello]]),
+        line(t().kotoHint, { tone: 'dim' }),
+        // Questions toutes prêtes : un clic les envoie à Koto (la saisie est déjà en mode discussion).
+        ...t().kotoIdeas.map((idea) => parts([['  › ', 'green'], [idea, 'blue']], { cmd: idea, isNav: true })),
+      ];
+    },
+  },
   config: {
-    run: (_arg, { theme, font }) => [
+    inMenu: true,
+    run: (_arg, { theme, font, decor }) => [
       {
         choices: [
           { label: t().configTheme, options: THEMES.map((name) => ({ name, cmd: `theme ${name}`, isCurrent: name === theme })) },
           { label: t().configFont, options: FONT_NAMES.map((name) => ({ name, cmd: `font ${name}`, isCurrent: name === font })) },
           { label: t().configLang, options: LANGS.map((name) => ({ name, cmd: `lang ${name}`, isCurrent: name === getCurrentLang() })) },
+          { label: t().configDecor, options: DECORS.map((name) => ({ name, cmd: `decor ${name}`, isCurrent: name === decor })) },
         ],
       },
       line(t().configHint, { tone: 'dim' }),
     ],
+  },
+  decor: {
+    inNav: false,
+    args: () => DECORS,
+    run: (arg, { decor, setDecor }) => {
+      // Sans argument : bascule, pratique au clic.
+      const next = arg || (decor === 'on' ? 'off' : 'on');
+      if (!DECORS.includes(next)) return [line(t().decorUnknown(next), { tone: 'error' })];
+      setDecor(next);
+      return [line(t().decorIs(next))];
+    },
   },
   theme: {
     inNav: false,
@@ -223,6 +361,7 @@ export const COMMANDS = {
     },
   },
   clear: {
+    inMenu: true,
     run: (_arg, { clear }) => {
       clear();
       return [];
@@ -257,7 +396,31 @@ export const COMMANDS = {
       return execute(target, ctx);
     },
   },
-  whoami: { isHidden: true, run: () => [line(profile().name)] },
+  // Écran d'accueil : qui, quoi, où, et les trois actions qu'un visiteur pressé cherche.
+  whoami: {
+    isHidden: true,
+    run: () => {
+      const p = profile();
+      return [
+        line(p.name, { tone: 'title' }),
+        line(p.role, { tone: 'dim' }),
+        line(p.pitch, { tone: 'para home-pitch' }),
+        line(t().homeWhere(p.location, p.availability), { tone: 'dim' }),
+        {
+          actions: [
+            { label: t().homeProjects, cmd: 'projects', isPrimary: true },
+            ...(CV_FILE ? [{ label: t().homeCv, url: CV_FILE, download: CV_FILE }] : []),
+            { label: t().homeContact, cmd: 'contact' },
+          ],
+        },
+        // Les preuves tout de suite : 3 projets en cartes (capture + objectif), un clic pour le détail.
+        line(t().homeRecent, { tone: 'section-title entry-head' }),
+        { projectCards: projects().slice(0, 3).map((pr) => ({ id: pr.id, title: pr.title, goal: pr.goal, shot: pr.shots?.[0] })) },
+        line(t().homeAllProjects, { cmd: 'projects', isNav: true }),
+        ...testimonialLines(),
+      ];
+    },
+  },
   pwd: { isHidden: true, run: () => [line(`/home/${profile().user}/portfolio`)] },
   echo: { isHidden: true, run: (arg) => [line(arg)] },
   exit: { isHidden: true, run: () => [line(t().exit, { tone: 'dim' })] },
@@ -266,7 +429,11 @@ export const COMMANDS = {
 COMMANDS.logout = COMMANDS.exit;
 
 /** Noms des commandes montrées en boutons, dans l'ordre du registre. */
-export const NAV_COMMANDS = Object.keys(COMMANDS).filter((name) => !COMMANDS[name].isHidden && COMMANDS[name].inNav !== false);
+export const NAV_COMMANDS = Object.keys(COMMANDS).filter(
+  (name) => !COMMANDS[name].isHidden && COMMANDS[name].inNav !== false && !COMMANDS[name].inMenu,
+);
+/** Commandes « outils », rangées dans le menu ⚙ pour ne pas encombrer la barre d'un visiteur non technique. */
+export const MENU_COMMANDS = Object.keys(COMMANDS).filter((name) => COMMANDS[name].inMenu);
 
 /**
  * Exécute une saisie et retourne les lignes de sortie.

@@ -1,19 +1,37 @@
 // Tout le contenu du site est ici : c'est le seul fichier à modifier pour le personnaliser.
-// Rédigé à partir des README et manifestes des projets de F:\ (décembre 2026).
+// Rédigé à partir des README et manifestes des projets de F:\ et du CV (décembre 2026).
 
 export const PROFILE = {
   user: 'miranto',
   name: 'RANDRIAMAMPIANINA Miranto Harison',
-  role: 'Développeur full-stack — web, desktop et mobile',
-  // À COMPLÉTER : laissé vide, la ligne n'apparaît pas dans `about` ni dans `neofetch`.
-  location: '', // ex. 'Antananarivo, Madagascar — télétravail possible'
-  availability: '', // ex. 'Disponible : CDI ou missions freelance'
+  role: 'Développeur full-stack & automatisation — web, desktop et mobile',
+  // Phrase de l'écran d'accueil : ce que je fais, en mots simples, pour qui ne lira que ça.
+  pitch: 'J’automatise les tâches répétitives et je crée des applications web, desktop et mobile, de A à Z.',
+  // Laissé vide, une ligne n'apparaît pas dans `about`.
+  location: 'Antsirabe, Madagascar',
+  availability: 'télétravail uniquement',
+  languages: 'malgache (langue maternelle), français (B2), anglais (B1)',
+  // Les loisirs sont racontés dans `about` : pas de ligne « Loisirs : » en double.
+  hobbies: '',
+  // Délai de réponse annoncé près du formulaire et dans le panneau « statut ». Vide = non affiché.
+  responseTime: 'réponse sous 24 h',
+  // « Ce que je peux faire pour vous » (page contact) : en mots simples, chaque service tiré du CV.
+  services: [
+    'Automatiser une tâche répétitive : workflows Power Automate ou n8n, scripts, liaisons entre vos outils.',
+    'Créer une application web sur mesure : outil interne, CRM, tableau de bord.',
+    'Développer une application de bureau (Tauri) ou mobile (Capacitor).',
+    'Brancher l’IA dans vos outils : agents vocaux, API ChatGPT.',
+  ],
+  // IMPORTANT : ton volontairement chaleureux et un peu joueur ; chaque ligne reste un fait vérifiable du CV.
   about: [
-    'Je conçois des applications complètes, de l’interface jusqu’à la base de données.',
-    'Web en React et TypeScript, desktop en Tauri, mobile avec Capacitor.',
-    'Côté serveur : Node.js, Go, SQLite et PostgreSQL.',
-    'Projets de bout en bout : agents vocaux IA, CRM, automatisation, covoiturage, jeu.',
-    'Ce que je préfère : automatiser le répétitif avec des outils simples à faire tourner.',
+    'Salut, moi c’est Miranto 👋 Développeur full-stack à Antsirabe, sur les Hautes Terres de Madagascar.',
+    'Ma passion : repérer une tâche répétitive et la transformer en workflow qui tourne tout seul. Power Automate, n8n, des API et des webhooks : les humains s’occupent du reste.',
+    'J’aime aussi construire des applis de A à Z : React et TypeScript à l’avant, Node.js ou Go à l’arrière, Tauri pour le bureau, Capacitor pour le mobile.',
+    'Chez Eufonie depuis 2024, j’ai fait décrocher le téléphone à des agents vocaux IA, fait discuter Teams avec Slack et appris à des robots à lire Google Maps.',
+    'Le soir, je code pour le plaisir : un contrôle parental qui n’espionne pas, un lecteur de musique malgache, un jeu de naufragés en pixel art…',
+    'Loin du clavier : une grille de sudoku, des parties en ligne avec les copains de la fac, et du basket pour se dégourdir les jambes.',
+    'Le petit maki en haut ? C’est Koto, mon collègue. Il lit beaucoup, il dort plus encore.',
+    'Un process à automatiser, une idée à lancer ? Écris-moi, je réponds vite ☕',
   ],
 };
 
@@ -30,26 +48,168 @@ export const SKILLS = {
   automatisation: { Puppeteer: 4, BullMQ: 2 },
 };
 
+// IMPORTANT : outils pratiqués surtout en entreprise (voir EXPERIENCE), hors des projets de F:\.
+// Pas de nombre de projets à leur donner : `skills` les liste sans barre, sous les compteurs.
+export const TOOLS = {
+  'low-code & intégration': ['Power Automate', 'n8n', 'Zapier', 'Dynamics 365', 'Dataverse', 'API ChatGPT'],
+  'autres technos': ['PHP', 'Koa', 'Refine', 'Material UI', 'Chakra UI', 'Playwright', 'PyQt', 'jQuery', 'MySQL', 'Oracle', 'NeDB'],
+  'design & gestion': ['Figma', 'Adobe XD', 'Balsamiq', 'Jira', 'Trello', 'Zendesk'],
+};
+
+// Parcours professionnel, du plus récent au plus ancien (repris du CV). Textes anglais : data.en.js.
+// icon : pictogramme pixel art du métier dans l'en-tête (clé de pixelIcons.js) ; stack : outils du poste, avec leur logo s'il existe (icons.js).
+export const EXPERIENCE = [
+  {
+    id: 'voice-ai',
+    period: 'mars 2026 – auj.',
+    company: 'Eufonie · Antsirabe',
+    title: 'Développeur d’agents vocaux IA',
+    icon: 'mic',
+    stack: ['Prompts', 'Outils IA', 'API REST', 'E-mail & SMS'],
+    points: [
+      'Agents vocaux IA sur une plateforme française spécialisée : configuration, conception et optimisation des prompts, outils IA, intégration d’API externes, tests vocaux.',
+      'Appels en débordement et messages d’accueil automatisés : qualification des demandes, puis transmission par e-mail ou SMS selon le CRM de chaque entreprise.',
+      'Résultats : 95 % de conformité des agents en production, +30 à 45 % de taux de décroché.',
+    ],
+  },
+  {
+    id: 'n8n',
+    period: 'déc. 2025 – auj.',
+    company: 'Eufonie · Antsirabe',
+    title: 'Développeur n8n',
+    icon: 'flow',
+    stack: ['n8n', 'Microsoft Teams', 'Slack', 'Webhooks', 'OAuth'],
+    points: [
+      'Intégration n8n qui relaie les messages entre Microsoft Teams et Slack : bots, scopes, permissions et workflows de synchronisation.',
+      'Après Power Automate, première mise en œuvre de n8n : API, webhooks, authentification, flux inter-applications.',
+    ],
+  },
+  {
+    id: 'power-platform',
+    period: 'sept. 2024 – auj.',
+    company: 'Eufonie · Antsirabe',
+    title: 'Développeur web — Power Platform',
+    icon: 'puzzle',
+    stack: ['React', 'Dynamics 365', 'Dataverse', 'Power Automate', 'API ChatGPT', 'Google Places'],
+    points: [
+      'Interfaces CRM en React pour la gestion des appels et des leads, sur Dynamics 365 (Model-Driven Apps) et Dataverse.',
+      'Workflows Power Automate (ingestion de CSV, normalisation, orchestration) et enrichissement par API : Sirene, Google Places, Pages Jaunes, LinkedIn.',
+      'API ChatGPT pour générer des comptes rendus d’appels et analyser la performance, en temps réel et en batch.',
+    ],
+  },
+  {
+    id: 'scraping',
+    period: 'sept. 2024 – auj.',
+    company: 'Eufonie, client EFFILOCAL · Antsirabe',
+    title: 'Développeur web — scraping',
+    icon: 'spider',
+    stack: ['TypeScript', 'React', 'Refine', 'Express', 'Puppeteer', 'BullMQ', 'Google My Business'],
+    points: [
+      'Applications de scraping évolutives (données Google My Business), front-end React et Refine.',
+      'Services TypeScript / Express orchestrant Puppeteer et des files BullMQ : scraping → file → traitement → API → interface, avec reprises et gestion du volume.',
+    ],
+  },
+  {
+    id: 'qa',
+    period: 'févr. 2024 – sept. 2024',
+    company: 'Eufonie, client Zen Garden Apps · télétravail',
+    title: 'Testeur QA',
+    icon: 'gamepad',
+    stack: ['Jeux mobiles', 'Jira', 'AppLovin'],
+    points: [
+      'Tests de jeux mobiles selon des spécifications détaillées, suivi des bugs dans Jira, modération via AppLovin, benchmarks concurrentiels.',
+    ],
+  },
+];
+
+export const EDUCATION = [
+  { id: 'master', icon: 'cap', period: 'déc. 2023', school: 'Université ASJA, Antsirabe', title: 'Master en génie logiciel', note: 'mention Bien' },
+  { id: 'iot', icon: 'antenna', period: 'avr. 2023', school: 'Internet Society, chapitre Madagascar', title: 'Formation Internet des objets (IoT)', note: '' },
+  { id: 'licence', icon: 'cap', period: 'déc. 2021', school: 'Université ASJA, Antsirabe', title: 'Licence en développement d’applications', note: 'mention Bien' },
+];
+
 // url = démo en ligne, repo = code source (GitHub…). Vides = pas de lien affiché.
+// impact (facultatif) = le résultat concret, en une phrase (« 3 h de saisie économisées par jour »).
+// Affiché en vert juste sous la description ; vide = pas de ligne. Les 3 premiers projets sont aussi
+// montrés en cartes sur l'écran d'accueil : mettre en tête ceux qu'on veut voir en premier.
 export const PROJECTS = [
   {
-    id: 'nemo',
-    title: 'Nemo — plateforme d’agents vocaux IA',
+    id: 'tranokala',
+    title: 'Tranokala — ce portfolio',
     description:
-      'Nemo permet de créer des agents vocaux IA qui tiennent une vraie conversation téléphonique. Chaque agent a son modèle de langage, ses outils et ses connaissances ; la plateforme gère autour les campagnes d’appels, les enregistrements et la facturation par crédits.',
-    goal: 'Faire tenir des conversations téléphoniques par des agents vocaux IA.',
-    features: 'Agents, outils, bases de connaissances, campagnes d’appels, enregistrements, crédits Stripe.',
-    tech: 'API Node.js/Express, SQLite et PostgreSQL, voix ElevenLabs, client React, application Tauri.',
-    stack: ['Node.js', 'React', 'SQLite', 'Tauri', 'ElevenLabs'],
+      'Le site que tu es en train de visiter : un portfolio en forme de terminal, avec des boutons pour qui ne tape pas de commandes, des baobabs en art ASCII générés, un maki pixel art nommé Koto et un formulaire de contact.',
+    goal: 'Présenter mon travail de façon simple pour tous, et ludique pour les curieux.',
+    features: 'Commandes et boutons, captures de projets, thèmes et polices, français et anglais, formulaire de contact, chat avec Koto.',
+    tech: 'React 19 et Vite, art ASCII procédural, Cloudflare Worker pour le chat, déploiement GitHub Pages.',
+    stack: ['React', 'Vite', 'JavaScript', 'Cloudflare Workers'],
     url: '',
     repo: '',
     shots: [
-      { file: 'nemo/01-accueil.webp', caption: 'accueil de l’espace de travail' },
-      { file: 'nemo/02-nouvel-agent.webp', caption: 'création d’un agent vocal' },
-      { file: 'nemo/03-outils.webp', caption: 'bibliothèque d’outils' },
-      { file: 'nemo/04-llm.webp', caption: 'réglages du modèle de langage' },
-      { file: 'nemo/05-tts.webp', caption: 'réglages de la synthèse vocale' },
-      { file: 'nemo/06-integrations.webp', caption: 'documentation de l’API publique' },
+      { file: 'tranokala/01-accueil.webp', caption: 'écran d’accueil' },
+      { file: 'tranokala/02-projet.webp', caption: 'fiche d’un projet' },
+      { file: 'tranokala/03-competences.webp', caption: 'compétences' },
+      { file: 'tranokala/04-contact.webp', caption: 'contact et formulaire' },
+      { file: 'tranokala/05-theme-clair.webp', caption: 'thème clair' },
+    ],
+  },
+  {
+    id: 'kingrail',
+    title: 'Kingrail — jeu de plateau ferroviaire',
+    description:
+      'Kingrail est un jeu de plateau ferroviaire de 2 à 4 joueurs, sur une carte générée à chaque partie. On prend le contrôle des gares, on construit des voies à péage, on gère son argent entre événements, contrats de livraison et train fantôme, contre l’IA ou en ligne entre amis.',
+    goal: 'Un jeu de plateau complet, jouable seul contre l’IA ou à plusieurs en ligne.',
+    features: 'Carte générée, IA, multijoueur pair à pair par code, tutoriel guidé, musique synthétisée, application Android.',
+    tech: 'JavaScript sans framework, moteur de règles séparé, PeerJS (WebRTC), Web Audio, Capacitor pour Android.',
+    stack: ['JavaScript', 'PeerJS', 'Capacitor', 'Android'],
+    url: 'https://mirantoharison.github.io/kingrail/',
+    // Jeu jouable dans le navigateur : bouton « jouer » en tête de la fiche.
+    isGame: true,
+    repo: 'https://github.com/mirantoharison/kingrail',
+    shots: [
+      { file: 'kingrail/01-accueil.webp', caption: 'écran d’accueil' },
+      { file: 'kingrail/02-preparation.webp', caption: 'préparation de la partie' },
+      { file: 'kingrail/03-carte.webp', caption: 'fiche du joueur sur la carte' },
+      { file: 'kingrail/04-en-route.webp', caption: 'en route vers la destination' },
+    ],
+  },
+  {
+    id: 'seaquest',
+    title: 'Sea Quest — jeu de gestion en pixel art',
+    description:
+      'Sea Quest est un jeu de gestion en pixel art : des naufragés rebâtissent une ville, puis lèvent une flotte et une armée. Batailles terrestres et navales, histoire en 22 chapitres, le tout dans un seul fichier HTML jouable hors ligne.',
+    goal: 'Un jeu idle : des naufragés rebâtissent une ville, une flotte et une armée.',
+    features: 'Construction, chaînes de production, batailles terrestres et navales, histoire en chapitres.',
+    tech: 'Un seul fichier HTML en JavaScript sans framework, empaqueté pour Android avec Capacitor.',
+    stack: ['JavaScript', 'Capacitor', 'pixel art'],
+    url: 'https://mirantoharison.github.io/seaquest-beta/',
+    // Jeu jouable dans le navigateur : bouton « jouer » en tête de la fiche.
+    isGame: true,
+    repo: 'https://github.com/mirantoharison/seaquest-beta',
+    shots: [
+      { file: 'seaquest/01-town.webp', caption: 'ville' },
+      { file: 'seaquest/02-battle.webp', caption: 'combat' },
+      { file: 'seaquest/03-world-map.webp', caption: 'carte du monde' },
+      { file: 'seaquest/04-story.webp', caption: 'récit' },
+      { file: 'seaquest/05-war-list.webp', caption: 'liste des guerres' },
+      { file: 'seaquest/06-armee.webp', caption: 'armée' },
+    ],
+  },
+  {
+    id: 'seuranta',
+    title: 'Seuranta — contrôle parental transparent pour Windows',
+    description:
+      'Seuranta limite le temps d’écran d’un enfant sous Windows sans l’espionner : seule l’application au premier plan est mesurée, jamais l’écran ni les frappes. Les parents fixent quotas et horaires, et l’enfant voit exactement ce qu’ils voient.',
+    goal: 'Limiter le temps d’écran d’un enfant sans l’espionner.',
+    features: 'Temps par application, limites fixées par les parents, l’enfant voit ce que voient ses parents.',
+    tech: 'Serveur et agent en Go, SQLite sans cgo, application Tauri + React, WebAuthn.',
+    stack: ['Go', 'Tauri', 'React', 'SQLite'],
+    url: '',
+    repo: 'https://github.com/mirantoharison/seuranta',
+    shots: [
+      { file: 'seuranta/01-parent-overview.webp', caption: 'vue parent' },
+      { file: 'seuranta/02-parent-limits.webp', caption: 'limites d’utilisation' },
+      { file: 'seuranta/03-child-home.webp', caption: 'accueil enfant' },
+      { file: 'seuranta/04-mobile.webp', caption: 'version mobile' },
     ],
   },
   {
@@ -75,6 +235,90 @@ export const PROJECTS = [
     ],
   },
   {
+    id: 'baridi',
+    title: 'Baridi — contrôle des ventilateurs pour portables ASUS',
+    description:
+      'Baridi pilote les ventilateurs d’un portable ASUS sous Windows, là où l’outil d’origine ne fonctionnait plus. Un contrôleur Go, installable en service Windows, expose une API locale ; une interface React dans une coque Tauri affiche la température et l’état des ventilateurs.',
+    goal: 'Reprendre la main sur les ventilateurs quand l’outil du constructeur fait défaut.',
+    features: 'Température du processeur, deux ventilateurs, processeur et carte graphique, service Windows.',
+    tech: 'Contrôleur Go (API locale, service Windows), interface React + shadcn/ui dans Tauri.',
+    stack: ['Go', 'Tauri', 'React'],
+    url: '',
+    repo: 'https://github.com/mirantoharison/baridi',
+    shots: [{ file: 'baridi/01-info.webp', caption: 'page Info : températures et ventilateurs' }],
+  },
+  {
+    id: 'zarao',
+    title: 'Zarao — lecteur de médias malagasy',
+    description:
+      'Zarao est un lecteur audio et vidéo pensé pour le public malagasy. Il lit presque tous les formats, convertit à la volée les autres, et offre bibliothèque, listes de lecture, égaliseur, paroles synchronisées et sous-titres.',
+    goal: 'Lire et organiser des médias audio et vidéo malagasy sur ordinateur.',
+    features: 'Bibliothèque, transcodage, raccourcis personnalisables, interface traduite.',
+    tech: 'Tauri 2 + React, backend Express et SQLite embarqué, ffmpeg allégé sous LGPL.',
+    stack: ['Tauri', 'React', 'Express', 'ffmpeg'],
+    url: '',
+    repo: 'https://github.com/mirantoharison/zarao',
+    shots: [
+      { file: 'zarao/01-lecteur.webp', caption: 'lecteur' },
+      { file: 'zarao/02-transcodage.webp', caption: 'transcodage' },
+      { file: 'zarao/03-raccourcis.webp', caption: 'raccourcis clavier' },
+    ],
+  },
+  {
+    id: 'nemo',
+    title: 'Nemo — plateforme d’agents vocaux IA',
+    description:
+      'Nemo permet de créer des agents vocaux IA qui tiennent une vraie conversation téléphonique. Chaque agent a son modèle de langage, ses outils et ses connaissances ; la plateforme gère autour les campagnes d’appels, les enregistrements et la facturation par crédits.',
+    goal: 'Faire tenir des conversations téléphoniques par des agents vocaux IA.',
+    features: 'Agents, outils, bases de connaissances, campagnes d’appels, enregistrements, crédits Stripe.',
+    tech: 'API Node.js/Express, SQLite et PostgreSQL, voix ElevenLabs, client React, application Tauri.',
+    stack: ['Node.js', 'React', 'SQLite', 'Tauri', 'ElevenLabs'],
+    url: '',
+    repo: '',
+    shots: [
+      { file: 'nemo/01-accueil.webp', caption: 'accueil de l’espace de travail' },
+      { file: 'nemo/02-nouvel-agent.webp', caption: 'création d’un agent vocal' },
+      { file: 'nemo/03-outils.webp', caption: 'bibliothèque d’outils' },
+      { file: 'nemo/04-llm.webp', caption: 'réglages du modèle de langage' },
+      { file: 'nemo/05-tts.webp', caption: 'réglages de la synthèse vocale' },
+      { file: 'nemo/06-integrations.webp', caption: 'documentation de l’API publique' },
+    ],
+  },
+  {
+    id: 'kinga',
+    title: 'Kinga — application de covoiturage',
+    description:
+      'Kinga est une application mobile de covoiturage : le conducteur publie son trajet, les passagers le trouvent sur une carte et réservent leur place. Paiements, avis et messagerie en temps réel complètent le parcours.',
+    goal: 'Proposer et réserver des trajets entre particuliers.',
+    features: 'Trajets sur carte, réservations, paiements, avis, messagerie en temps réel.',
+    tech: 'App React empaquetée pour Android (Capacitor) ; API Bun/Express, Prisma, PostgreSQL, Socket.io, Docker.',
+    stack: ['React', 'Capacitor', 'PostgreSQL', 'Socket.io'],
+    url: '',
+    repo: 'https://github.com/mirantoharison/kinga',
+    shots: [
+      { file: 'kinga/01-accueil.webp', caption: 'accueil' },
+      { file: 'kinga/02-recherche.webp', caption: 'recherche d’un trajet' },
+      { file: 'kinga/03-detail-trajet.webp', caption: 'détail d’un trajet' },
+      { file: 'kinga/04-publier.webp', caption: 'publication d’un trajet' },
+      { file: 'kinga/05-messages.webp', caption: 'messages' },
+      { file: 'kinga/06-notifications.webp', caption: 'notifications' },
+      { file: 'kinga/07-avis.webp', caption: 'avis' },
+      { file: 'kinga/08-profil.webp', caption: 'profil' },
+    ],
+  },
+  {
+    id: 'scrapers',
+    title: 'Scrapers Google Maps et data.gouv',
+    description:
+      'Trois outils en ligne de commande pour constituer des bases d’entreprises : avis Google Maps, API « Recherche d’entreprises » de data.gouv.fr et classeur Excel final. Ils tiennent de gros volumes grâce à SQLite et aux exports en streaming.',
+    goal: 'Collecter des avis et des données d’entreprises en masse.',
+    features: 'Avis Google Maps, API Recherche d’entreprises, export Excel en deux feuilles.',
+    tech: 'Node.js en fichiers uniques, Puppeteer, SQLite (better-sqlite3), export NDJSON en streaming.',
+    stack: ['Node.js', 'Puppeteer', 'SQLite', 'ExcelJS'],
+    url: '',
+    repo: '',
+  },
+  {
     id: 'kalamita',
     title: 'Kalamita — plateforme d’automatisation',
     description:
@@ -96,104 +340,24 @@ export const PROJECTS = [
       { file: 'kalamita/08-reglages.webp', caption: 'réglages du projet' },
     ],
   },
-  {
-    id: 'kinga',
-    title: 'Kinga — application de covoiturage',
-    description:
-      'Kinga est une application mobile de covoiturage : le conducteur publie son trajet, les passagers le trouvent sur une carte et réservent leur place. Paiements, avis et messagerie en temps réel complètent le parcours.',
-    goal: 'Proposer et réserver des trajets entre particuliers.',
-    features: 'Trajets sur carte, réservations, paiements, avis, messagerie en temps réel.',
-    tech: 'App React empaquetée pour Android (Capacitor) ; API Bun/Express, Prisma, PostgreSQL, Socket.io, Docker.',
-    stack: ['React', 'Capacitor', 'PostgreSQL', 'Socket.io'],
-    url: '',
-    repo: '',
-    shots: [
-      { file: 'kinga/01-accueil.webp', caption: 'accueil' },
-      { file: 'kinga/02-recherche.webp', caption: 'recherche d’un trajet' },
-      { file: 'kinga/03-detail-trajet.webp', caption: 'détail d’un trajet' },
-      { file: 'kinga/04-publier.webp', caption: 'publication d’un trajet' },
-      { file: 'kinga/05-messages.webp', caption: 'messages' },
-      { file: 'kinga/06-notifications.webp', caption: 'notifications' },
-      { file: 'kinga/07-avis.webp', caption: 'avis' },
-      { file: 'kinga/08-profil.webp', caption: 'profil' },
-    ],
-  },
-  {
-    id: 'seuranta',
-    title: 'Seuranta — contrôle parental transparent pour Windows',
-    description:
-      'Seuranta limite le temps d’écran d’un enfant sous Windows sans l’espionner : seule l’application au premier plan est mesurée, jamais l’écran ni les frappes. Les parents fixent quotas et horaires, et l’enfant voit exactement ce qu’ils voient.',
-    goal: 'Limiter le temps d’écran d’un enfant sans l’espionner.',
-    features: 'Temps par application, limites fixées par les parents, l’enfant voit ce que voient ses parents.',
-    tech: 'Serveur et agent en Go, SQLite sans cgo, application Tauri + React, WebAuthn.',
-    stack: ['Go', 'Tauri', 'React', 'SQLite'],
-    url: '',
-    repo: '',
-    shots: [
-      { file: 'seuranta/01-parent-overview.webp', caption: 'vue parent' },
-      { file: 'seuranta/02-parent-limits.webp', caption: 'limites d’utilisation' },
-      { file: 'seuranta/03-child-home.webp', caption: 'accueil enfant' },
-      { file: 'seuranta/04-mobile.webp', caption: 'version mobile' },
-    ],
-  },
-  {
-    id: 'zarao',
-    title: 'Zarao — lecteur de médias malagasy',
-    description:
-      'Zarao est un lecteur audio et vidéo pensé pour le public malagasy. Il lit presque tous les formats, convertit à la volée les autres, et offre bibliothèque, listes de lecture, égaliseur, paroles synchronisées et sous-titres.',
-    goal: 'Lire et organiser des médias audio et vidéo malagasy sur ordinateur.',
-    features: 'Bibliothèque, transcodage, raccourcis personnalisables, interface traduite.',
-    tech: 'Tauri 2 + React, backend Express et SQLite embarqué, ffmpeg allégé sous LGPL.',
-    stack: ['Tauri', 'React', 'Express', 'ffmpeg'],
-    url: '',
-    repo: '',
-    shots: [
-      { file: 'zarao/01-lecteur.webp', caption: 'lecteur' },
-      { file: 'zarao/02-transcodage.webp', caption: 'transcodage' },
-      { file: 'zarao/03-raccourcis.webp', caption: 'raccourcis clavier' },
-    ],
-  },
-  {
-    id: 'scrapers',
-    title: 'Scrapers Google Maps et data.gouv',
-    description:
-      'Trois outils en ligne de commande pour constituer des bases d’entreprises : avis Google Maps, API « Recherche d’entreprises » de data.gouv.fr et classeur Excel final. Ils tiennent de gros volumes grâce à SQLite et aux exports en streaming.',
-    goal: 'Collecter des avis et des données d’entreprises en masse.',
-    features: 'Avis Google Maps, API Recherche d’entreprises, export Excel en deux feuilles.',
-    tech: 'Node.js en fichiers uniques, Puppeteer, SQLite (better-sqlite3), export NDJSON en streaming.',
-    stack: ['Node.js', 'Puppeteer', 'SQLite', 'ExcelJS'],
-    url: '',
-    repo: '',
-  },
-  {
-    id: 'seaquest',
-    title: 'Sea Quest — jeu de gestion en pixel art',
-    description:
-      'Sea Quest est un jeu de gestion en pixel art : des naufragés rebâtissent une ville, puis lèvent une flotte et une armée. Batailles terrestres et navales, histoire en 22 chapitres, le tout dans un seul fichier HTML jouable hors ligne.',
-    goal: 'Un jeu idle : des naufragés rebâtissent une ville, une flotte et une armée.',
-    features: 'Construction, chaînes de production, batailles terrestres et navales, histoire en chapitres.',
-    tech: 'Un seul fichier HTML en JavaScript sans framework, empaqueté pour Android avec Capacitor.',
-    stack: ['JavaScript', 'Capacitor', 'pixel art'],
-    url: '',
-    repo: '',
-    shots: [
-      { file: 'seaquest/01-town.webp', caption: 'ville' },
-      { file: 'seaquest/02-battle.webp', caption: 'combat' },
-      { file: 'seaquest/03-world-map.webp', caption: 'carte du monde' },
-      { file: 'seaquest/04-story.webp', caption: 'récit' },
-      { file: 'seaquest/05-war-list.webp', caption: 'liste des guerres' },
-      { file: 'seaquest/06-armee.webp', caption: 'armée' },
-    ],
-  },
 ];
 
-// À COMPLÉTER. Une entrée sans `text` n'est pas affichée ; pour l'email, url = 'mailto:adresse'.
+// Une entrée sans `text` n'est pas affichée ; pour l'email, url = 'mailto:adresse'.
+// IMPORTANT : pas de téléphone ici. Une page publique se fait aspirer par les robots ; le numéro reste dans le CV.
+// icon : nom du logo (icons.js / brandLogos.js) ; canCopy : bouton « copier » à côté (l'e-mail se recopie souvent).
+// IMPORTANT : text reste l'adresse exacte (sans « https://www. »), pour qu'on puisse la retaper telle quelle.
 export const CONTACT = [
-  { label: 'email', text: '', url: '' },
-  { label: 'github', text: '', url: '' },
-  { label: 'linkedin', text: '', url: '' },
+  { label: 'email', icon: 'Gmail', text: 'mirantohrs@gmail.com', url: 'mailto:mirantohrs@gmail.com', canCopy: true },
+  { label: 'github', icon: 'GitHub', text: 'github.com/mirantoharison', url: 'https://github.com/mirantoharison' },
+  { label: 'linkedin', icon: 'LinkedIn', text: 'linkedin.com/in/miranto-harison-40a6b6231', url: 'https://www.linkedin.com/in/miranto-harison-40a6b6231' },
 ];
 
-// À COMPLÉTER : déposer le PDF dans public/ (ex. public/cv.pdf) puis mettre 'cv.pdf' ici.
-// Vide = la commande `cv` l'annonce comme bientôt disponible.
-export const CV_FILE = '';
+// PDF déposé dans public/. Vide = la commande `cv` l'annonce comme bientôt disponible.
+export const CV_FILE = 'CV_Miranto_Randriamampianina_FR.pdf';
+// IMPORTANT : à mettre à jour avec le PDF (affiché par `cv`, rien ne le recalcule).
+export const CV_INFO = { pages: 2, sizeKb: 297 };
+
+// Témoignages (clients, collègues, managers), affichés dans `about` et sur l'écran d'accueil.
+// IMPORTANT : seulement de vrais avis, avec l'accord de la personne. Liste vide = rien n'est affiché.
+// Forme : { quote: 'Le texte, tel quel.', author: 'Prénom Nom', role: 'Poste, entreprise' }
+export const TESTIMONIALS = [];

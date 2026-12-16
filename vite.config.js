@@ -13,9 +13,11 @@ const escapeHtml = (text) =>
  * - un résumé HTML dans <noscript>, lisible sans JavaScript.
  * IMPORTANT : og:image doit être une URL absolue pour la plupart des réseaux ; elle l'est dès que
  * VITE_SITE_URL est défini (fichier .env), sinon on retombe sur un chemin relatif.
+ * - le compteur de visites GoatCounter, seulement si VITE_STATS_URL est défini.
  * @param {string} siteUrl adresse publique du site, avec « / » final, ou chaîne vide
+ * @param {string} statsUrl adresse de comptage GoatCounter (https://<code>.goatcounter.com/count), ou chaîne vide
  */
-function portfolioMeta(siteUrl) {
+function portfolioMeta(siteUrl, statsUrl) {
   const title = `${PROFILE.name} — ${PROFILE.role}`;
   const description = `${PROFILE.about[0]} ${PROJECTS.length} projets : ${PROJECTS.map((p) => p.title.split(' — ')[0]).join(', ')}.`;
   const image = `${siteUrl}og.png`;
@@ -40,7 +42,8 @@ function portfolioMeta(siteUrl) {
     <meta property="og:image:height" content="630" />
     ${siteUrl ? `<meta property="og:url" content="${escapeHtml(siteUrl)}" />` : ''}
     <meta name="twitter:card" content="summary_large_image" />
-    <script type="application/ld+json">${JSON.stringify(person).replace(/</g, '\\u003c')}</script>`;
+    <script type="application/ld+json">${JSON.stringify(person).replace(/</g, '\\u003c')}</script>
+    ${statsUrl ? `<script data-goatcounter="${escapeHtml(statsUrl)}" async src="https://gc.zgo.at/count.js"></script>` : ''}`;
   const noscript = `
     <noscript>
       <h1>${escapeHtml(PROFILE.name)}</h1>
@@ -62,8 +65,10 @@ function portfolioMeta(siteUrl) {
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, __dirname, 'VITE_');
   const siteUrl = env.VITE_SITE_URL ? env.VITE_SITE_URL.replace(/\/?$/, '/') : '';
+  // Pas de compteur en développement : tes propres rechargements fausseraient les chiffres.
+  const statsUrl = mode === 'production' ? (env.VITE_STATS_URL ?? '') : '';
   return {
-    plugins: [react(), portfolioMeta(siteUrl)],
+    plugins: [react(), portfolioMeta(siteUrl, statsUrl)],
     // IMPORTANT : chemins relatifs, pour que le build marche aussi sous un sous-dossier (GitHub Pages).
     base: './',
   };

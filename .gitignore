@@ -6,3 +6,6 @@ dist/
 # Outils de l'éditeur et planche de comparaison des polices, propres à cette machine.
 .claude/
 polices-comparatif.png
+# Secrets locaux du Worker de Koto (clé OpenAI) et son état de développement.
+worker/.dev.vars
+worker/.wrangler/
