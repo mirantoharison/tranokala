@@ -143,7 +143,7 @@ export const PROJECTS = [
     tech: 'React 19 et Vite, art ASCII procédural, Cloudflare Worker pour le chat, déploiement GitHub Pages.',
     stack: ['React', 'Vite', 'JavaScript', 'Cloudflare Workers'],
     url: '',
-    repo: '',
+    repo: 'https://github.com/mirantoharison/tranokala',
     shots: [
       { file: 'tranokala/01-accueil.webp', caption: 'écran d’accueil' },
       { file: 'tranokala/02-projet.webp', caption: 'fiche d’un projet' },
