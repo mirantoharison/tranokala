@@ -8,7 +8,7 @@ import { KOTO_URL } from './koto.js';
 const MAX_SKILL_COUNT = Math.max(...Object.values(SKILLS).flatMap(Object.values));
 
 export const THEMES = ['neon', 'monokai', 'vert', 'ambre', 'clair'];
-// Décor de fond (baobabs, étoiles, code qui défile, effet CRT) : « off » pour un fond calme et uni.
+// Décor de fond (baobabs, étoiles, effet CRT) : « off » pour un fond calme et uni.
 export const DECORS = ['on', 'off'];
 
 /** Ligne de sortie. `cmd` la rend cliquable, `url` en fait un lien. */

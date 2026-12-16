@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { drawBaobab } from './baobab.js';
 
-// Décor derrière le terminal : ciel étoilé, allée de baobabs en art ASCII, code qui défile et effet d'écran CRT.
+// Décor derrière le terminal : ciel étoilé, allée de baobabs en art ASCII et effet d'écran CRT.
 // IMPORTANT : purement décoratif (aria-hidden, aucun clic) et très atténué, pour ne jamais gêner la lecture ;
 // le terminal a son propre fond opaque sur grand écran, donc le décor ne se voit que dans les marges.
 
@@ -50,35 +50,6 @@ function makeStars(count) {
 }
 const STARS = makeStars(70);
 
-// Colonnes de code : du vrai code du portfolio, chargé après l'affichage (fichier à part, hors du bundle principal).
-const CODE_COLUMNS = [{ left: 2 }, { left: 10 }, { left: 82 }, { left: 90.5 }];
-const CODE_SOURCES = [
-  () => import('./koto.js?raw'), () => import('./commands.js?raw'), () => import('./Mascot.jsx?raw'), () => import('./ContactForm.jsx?raw'),
-];
-
-/** Lignes de code utiles (sans lignes vides ni commentaires), coupées à la largeur d'une colonne. */
-function codeLines(source) {
-  return source.split('\n')
-    .map((l) => l.trim())
-    .filter((l) => l && !l.startsWith('//') && !l.startsWith('*') && !l.startsWith('/*'))
-    .map((l) => (l.length > 30 ? `${l.slice(0, 29)}…` : l))
-    .slice(0, 90);
-}
-
-function useCodeColumns() {
-  const [columns, setColumns] = useState([]);
-  useEffect(() => {
-    // Après le premier affichage et seulement sur grand écran : sur téléphone, la pluie de code est masquée.
-    if (!window.matchMedia('(min-width: 900px)').matches) return undefined;
-    let isCancelled = false;
-    Promise.all(CODE_SOURCES.map((load) => load().then((m) => codeLines(m.default))))
-      .then((list) => { if (!isCancelled) setColumns(list); })
-      .catch(() => { /* décor seulement : sans code, le fond reste joli */ });
-    return () => { isCancelled = true; };
-  }, []);
-  return columns;
-}
-
 /** Rangées de baobabs, seulement sur grand écran et après le premier affichage du terminal. */
 function useBaobabRows() {
   const [rows, setRows] = useState(rowsCache ?? []);
@@ -91,7 +62,6 @@ function useBaobabRows() {
 }
 
 export default function Backdrop() {
-  const columns = useCodeColumns();
   const rows = useBaobabRows();
   return (
     <div className="backdrop" aria-hidden="true">
@@ -99,15 +69,6 @@ export default function Backdrop() {
         {STARS.map((s, i) => (
           <span key={i} className={s.isTwinkling ? 'twinkle' : ''}
             style={{ left: `${s.left}%`, top: `${s.top}%`, width: s.size, height: s.size, animationDelay: `${s.delay}s` }} />
-        ))}
-      </div>
-      {/* Le code s'efface vers le bas : les baobabs, en caractères eux aussi, ne s'y mélangent pas. */}
-      <div className="code-layer">
-        {columns.map((lines, i) => (
-          <div key={i} className="code-rain" style={{ left: `${CODE_COLUMNS[i].left}%`, animationDelay: `${-i * 37}s` }}>
-            {/* Contenu doublé : la boucle de défilement (−50 %) se raccorde sans saut. */}
-            <pre>{lines.join('\n')}{'\n'}{lines.join('\n')}</pre>
-          </div>
         ))}
       </div>
       <div className="baobabs">

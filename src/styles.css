@@ -580,7 +580,7 @@ main section { display: flow-root; }
 .impact { margin: 4px 0; }
 .quote { font-style: italic; margin-top: 8px; }
 
-/* ---------- Décor (Backdrop.jsx) : CRT, ciel, baobabs, code qui défile ---------- */
+/* ---------- Décor (Backdrop.jsx) : CRT, ciel, baobabs ---------- */
 /* IMPORTANT : fixe et sous le terminal (z-index), sans aucun clic, et très atténué. */
 .backdrop { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
 /* Grille de points, comme un écran à phosphore vu de près. */
@@ -615,10 +615,6 @@ main section { display: flow-root; }
   color: var(--dim); white-space: pre;
 }
 
-.code-layer { position: absolute; inset: 0; z-index: 1; mask-image: linear-gradient(to bottom, #000 45%, transparent 75%); }
-.code-rain { position: absolute; top: 0; animation: code-scroll 240s linear infinite; }
-.code-rain pre { font-size: 11px; line-height: 1.7; color: var(--dim); opacity: 0.16; white-space: pre; }
-@keyframes code-scroll { from { transform: translateY(0); } to { transform: translateY(-50%); } }
 
 /* ---------- Mise en page : terminal façon moniteur, panneaux de chaque côté ---------- */
 .layout { position: relative; z-index: 1; }
@@ -679,9 +675,9 @@ main section { display: flow-root; }
 
 /* Téléphone et petit écran : seulement la grille de points et les étoiles, rien qui passe sous le texte. */
 @media (max-width: 899px) {
-  .baobabs, .code-rain { display: none; }
+  .baobabs { display: none; }
   .backdrop::after { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .code-rain, .stars .twinkle, .status-dot { animation: none; }
+  .stars .twinkle, .status-dot { animation: none; }
 }
