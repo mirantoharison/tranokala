@@ -156,7 +156,7 @@ export const PROJECTS_EN = {
   },
   seaquest: {
     title: 'Sea Quest — pixel-art management game',
-    description: 'Sea Quest is a pixel-art management game: castaways rebuild a town, then raise a fleet and an army. Land and naval battles, a 22-chapter story, all in a single HTML file that plays offline.',
+    description: 'Sea Quest is a pixel-art management game: castaways rebuild a town, then raise a fleet and an army. Land and naval battles, a 35-chapter story in 8 acts, all in a single HTML file that plays offline.',
     goal: 'An idle game: castaways rebuild a town, a fleet and an army.',
     features: 'Building, production chains, land and naval battles, chapter-based story.',
     tech: 'A single framework-free HTML/JavaScript file, packaged for Android with Capacitor.',

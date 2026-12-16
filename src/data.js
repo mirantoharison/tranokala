@@ -178,7 +178,7 @@ export const PROJECTS = [
     id: 'seaquest',
     title: 'Sea Quest — jeu de gestion en pixel art',
     description:
-      'Sea Quest est un jeu de gestion en pixel art : des naufragés rebâtissent une ville, puis lèvent une flotte et une armée. Batailles terrestres et navales, histoire en 22 chapitres, le tout dans un seul fichier HTML jouable hors ligne.',
+      'Sea Quest est un jeu de gestion en pixel art : des naufragés rebâtissent une ville, puis lèvent une flotte et une armée. Batailles terrestres et navales, histoire en 35 chapitres et 8 actes, le tout dans un seul fichier HTML jouable hors ligne.',
     goal: 'Un jeu idle : des naufragés rebâtissent une ville, une flotte et une armée.',
     features: 'Construction, chaînes de production, batailles terrestres et navales, histoire en chapitres.',
     tech: 'Un seul fichier HTML en JavaScript sans framework, empaqueté pour Android avec Capacitor.',
