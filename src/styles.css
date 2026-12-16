@@ -446,8 +446,11 @@ main { padding-right: 6px; }
   nav { order: 2; margin-left: 0; }
   nav .nav-contact { order: -2; }
   nav .nav-cv { order: -1; }
-  .banner { margin-top: 8px; padding: 10px 10px 6px; }
-  .banner-tag { font-size: 0.75em; margin-top: 4px; padding-left: 40px; }
+  /* Bannière compacte : elle reste fixe au-dessus du journal, chaque pixel pris ici manque à la présentation.
+     Le métier, déjà dans la première ligne de l'accueil, disparaît ; le mot laisse la place du maki à gauche. */
+  .banner { margin-top: 8px; padding: 8px 10px; }
+  .banner svg { max-height: 48px; width: calc(100% - 40px); margin-left: 40px; }
+  .banner-tag { display: none; }
 
   /* skills : « 17 » au lieu de « 17 projets », et une case de logo plus étroite. */
   .bar-unit { display: none; }

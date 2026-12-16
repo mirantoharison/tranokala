@@ -74,6 +74,19 @@ function commandFromHash() {
   return Object.hasOwn(COMMANDS, name) && COMMANDS[name].isPage ? command : null;
 }
 
+/**
+ * Descend le journal jusqu'à la fin de la dernière sortie, sans jamais dépasser son début.
+ * IMPORTANT : une sortie plus haute que l'écran (l'accueil sur mobile) se lit ainsi depuis
+ * sa première ligne au lieu de s'ouvrir sur sa fin.
+ * @param {HTMLElement} main zone qui défile
+ * @param {HTMLElement} log journal des commandes, une sortie par enfant
+ */
+function scrollToLatest(main, log) {
+  const last = log.lastElementChild;
+  const lastTop = last ? last.getBoundingClientRect().top - main.getBoundingClientRect().top + main.scrollTop - 8 : Infinity;
+  main.scrollTop = Math.min(main.scrollHeight, Math.max(0, lastTop));
+}
+
 export default function App() {
   const [theme, setTheme] = useState(() => readChoice(THEME_KEY, THEMES));
   const [font, setFont] = useState(() => readChoice(FONT_KEY, FONT_NAMES));
@@ -187,7 +200,7 @@ export default function App() {
   useEffect(() => {
     const main = mainRef.current;
     const log = logRef.current;
-    const toBottom = () => { if (isPinned.current) main.scrollTop = main.scrollHeight; };
+    const toBottom = () => { if (isPinned.current) scrollToLatest(main, log); };
     const onScroll = () => { isPinned.current = main.scrollHeight - main.scrollTop - main.clientHeight < 48; };
     const observer = new ResizeObserver(toBottom);
     observer.observe(log);
@@ -201,7 +214,7 @@ export default function App() {
   // Nouvelle commande (ou nouvelle question à Koto) : on se recolle en bas.
   useEffect(() => {
     isPinned.current = true;
-    mainRef.current.scrollTop = mainRef.current.scrollHeight;
+    scrollToLatest(mainRef.current, logRef.current);
   }, [entries.length]);
 
   // Boutons précédent / suivant du navigateur : on rejoue la page de l'adresse.
