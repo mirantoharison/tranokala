@@ -32,7 +32,23 @@ const NAV_ICONS = {
   koto: 'bubble', help: 'question', neofetch: 'monitor', config: 'sliders', clear: 'trash',
 };
 // Mots qui ferment la discussion avec Koto, comme on quitte un programme dans un shell.
-const CHAT_EXIT_WORDS = ['exit', 'quit', 'bye', 'q'];
+// Mots qui quittent Koto. IMPORTANT : on accepte aussi les au revoir naturels, pour que personne ne reste
+// coincé faute de connaître « exit ». Comparés après normalisation (voir isChatExit).
+const CHAT_EXIT_WORDS = [
+  'exit', 'quit', 'q', 'bye', 'goodbye', 'bye bye', 'see you', 'stop', 'close',
+  'quitter', 'sortir', 'au revoir', 'aurevoir', 'salut', 'ciao', 'a plus', 'a plus tard', 'merci bye', 'merci au revoir',
+];
+
+/**
+ * Le message demande-t-il de quitter Koto ? Insensible à la casse, aux accents et à la ponctuation
+ * finale (« Au revoir ! », « À plus. », « bye 👋 » comptent aussi).
+ * @param {string} message
+ */
+function isChatExit(message) {
+  const plain = message.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z ]+/g, ' ').replace(/\s+/g, ' ').trim();
+  return CHAT_EXIT_WORDS.includes(plain);
+}
 
 // localStorage peut être bloqué (navigation privée stricte) : un réglage ne doit pas faire planter le site.
 function readChoice(key, options, fallback = options[0]) {
@@ -257,7 +273,7 @@ export default function App() {
    * plutôt que de mélanger deux flux dans le même historique.
    */
   async function chat(question) {
-    if (CHAT_EXIT_WORDS.includes(question.toLowerCase())) return endChat(question);
+    if (isChatExit(question)) return endChat(question);
     // IMPORTANT : Koto conseille « tape contact » ; taper une page seule l'ouvre au lieu de la lui demander.
     const word = question.toLowerCase();
     if (Object.hasOwn(COMMANDS, word) && COMMANDS[word].isPage) return run(word);
@@ -399,7 +415,10 @@ export default function App() {
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
                   onKeyDown={onKeyDown}
-                  placeholder={isChatting ? t().kotoPlaceholder : t().placeholder}
+                  // Écran étroit : le rappel « exit » serait coupé ; le bouton « quitter Koto » à côté suffit.
+                  placeholder={isChatting
+                    ? (window.matchMedia('(max-width: 500px)').matches ? t().kotoPlaceholderShort : t().kotoPlaceholder)
+                    : t().placeholder}
                   aria-label={t().inputLabel}
                   autoComplete="off"
                   autoCapitalize="none"
@@ -409,6 +428,12 @@ export default function App() {
                 {/* Police à chasse fixe : « input.length ch » tombe pile après le dernier caractère tapé. */}
                 {ghost && <span className="ghost" aria-hidden="true" style={{ left: `${input.length}ch` }}>{ghost}</span>}
               </span>
+              {/* Sortie en un clic : plus évident qu'« exit », surtout au doigt sur mobile. */}
+              {isChatting && (
+                <button type="button" className="chat-exit" onClick={() => { endChat('exit'); inputRef.current?.focus(); }}>
+                  ✕ {t().kotoQuit}
+                </button>
+              )}
               <span className="hint">{suggestions.length > 1 ? suggestions.join('  ') : ''}</span>
             </form>
           )}
