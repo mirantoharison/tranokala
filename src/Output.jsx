@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { PROFILE } from './data.js';
 import { Bar, Status, WIDE_BAR_CELLS, useProgress } from './progress.jsx';
 import { Shots } from './Shots.jsx';
@@ -70,12 +70,23 @@ export function ChatPrompt() {
  * Réponse de Koto, écrite au fil du flux. Un curseur clignote tant qu'il écrit ; avant le premier mot,
  * il « réfléchit » (il lit son livre, côté mascotte).
  */
-function KotoReply({ text, isStreaming }) {
+// Pages que Koto cite dans ses réponses (« tape contact ») : un clic les ouvre directement.
+const KOTO_LINKS = /\b(contact|projects|experience|skills|about|cv)\b/g;
+
+/**
+ * Réponse de Koto, avec les commandes citées rendues cliquables une fois la réponse terminée.
+ * @param {{ text: string, isStreaming?: boolean, onRun?: ((cmd: string) => void) | null }} props
+ */
+function KotoReply({ text, isStreaming, onRun }) {
   // Pas de défilement ici : App suit le bas du journal pendant que la réponse s'allonge.
+  // Pendant l'écriture, du texte simple : des boutons qui apparaissent et se décalent gêneraient la lecture.
+  const body = isStreaming || !onRun ? text : text.split(KOTO_LINKS).map((piece, i) => (
+    i % 2 ? <button key={i} type="button" className="link" onClick={() => onRun(piece)}>{piece}</button> : piece
+  ));
   return (
     <p className="koto-reply">
       <span className="green bold">koto › </span>
-      {text || (isStreaming && <span className="dim">{t().kotoThinking}</span>)}
+      {text ? body : (isStreaming && <span className="dim">{t().kotoThinking}</span>)}
       {isStreaming && <span className="koto-caret" aria-hidden="true">▌</span>}
     </p>
   );
@@ -95,7 +106,7 @@ export function Entry({ entry, onRun, isActive }) {
   const [isReady, setIsReady] = useState(!loader);
   return (
     <section>
-      <p>{entry.isChat ? <ChatPrompt /> : <Prompt />}{entry.command}</p>
+      <p className="entry-cmd">{entry.isChat ? <ChatPrompt /> : <Prompt />}{entry.command}</p>
       {loader && <Loader label={loader.loader} onDone={() => setIsReady(true)} />}
       {isReady && entry.output
         .filter((l) => !l.loader && (isActive || !l.isNav))
@@ -156,15 +167,149 @@ function ProjectCards({ items, onRun }) {
         return (
           <button key={item.id} type="button" className="project-card" onClick={() => onRun?.(`projects ${item.id}`)}>
             {item.shot && (
-              // Vignette décorative : le texte de la carte dit déjà de quoi il s'agit.
-              <img src={`${import.meta.env.BASE_URL}shots/${item.shot.file}`} alt="" loading="lazy" decoding="async" />
+              <span className="project-card-shot">
+                {/* Vignette décorative : le texte de la carte dit déjà de quoi il s'agit. */}
+                <img src={`${import.meta.env.BASE_URL}shots/${item.shot.file}`} alt="" loading="lazy" decoding="async"
+                  style={item.shot.position ? { objectPosition: item.shot.position } : undefined} />
+                {item.isGame && <span className="project-card-badge" title={t().playable}>▶<span className="badge-label"> {t().playable}</span></span>}
+              </span>
             )}
             <span className="project-card-name">{name}</span>
             {kind && <span className="project-card-kind">{kind}</span>}
             <span className="project-card-goal">{item.goal}</span>
+            {item.stack?.length > 0 && (
+              <span className="project-card-stack">
+                {item.stack.map((tech) => <span key={tech} className="stack-item"><TechIcon name={tech} />{tech}</span>)}
+              </span>
+            )}
           </button>
         );
       })}
+    </div>
+  );
+}
+
+/**
+ * Présentation de `about` : nom, métier et paragraphes à gauche, portrait ASCII à droite.
+ * IMPORTANT : une grille plutôt qu'un flottant ; avec le flottant, les derniers paragraphes repassaient
+ * sous le portrait en pleine largeur, et la colonne de texte changeait de largeur en cours de lecture.
+ */
+function AboutIntro({ name, role, paragraphs }) {
+  return (
+    <div className="about">
+      <div className="about-text">
+        <p className="title page-title">{name}</p>
+        <p className="dim page-subtitle">{role}</p>
+        {/* Première ligne mise en avant (le « salut »), puis des paragraphes aérés : un texte à lire. */}
+        {paragraphs.map((text, i) => <p key={i} className={i ? 'para' : 'para greeting'}>{text}</p>)}
+      </div>
+      <Portrait />
+    </div>
+  );
+}
+
+/** En-tête d'une fiche projet : nom en grand, type dessous. */
+function ProjectHead({ name, kind }) {
+  return (
+    <div className="project-head">
+      <p className="title page-title">{name}</p>
+      {kind && <p className="dim page-subtitle">{kind}</p>}
+    </div>
+  );
+}
+
+/**
+ * Haut de fiche projet sur toute la largeur : description, résultat et boutons à gauche,
+ * cadre « en bref » à droite (catégorie, statut, période, stack cliquable, dépôt).
+ * IMPORTANT : requête de conteneur (styles.css) : c'est la largeur du terminal qui décide
+ * si le cadre tient à côté du texte, pas celle de l'écran.
+ */
+function ProjectOverview({ description, impact, actions, facts, onRun, onAction }) {
+  const rows = [
+    [t().factCategory, facts.category],
+    [t().factStatus, <span className={`project-status is-${facts.status}`}>{t().projectStatus[facts.status]}</span>],
+    [t().factPeriod, facts.period],
+    [t().factStack, <StackLinks names={facts.stack} onRun={onRun} />],
+    // Dépôt : logo GitHub + « compte/projet », coupé seulement après « / » (<wbr>), jamais au milieu d'un nom.
+    [t().factCode, facts.repo && (
+      <a href={facts.repo} target="_blank" rel="noreferrer" className="stack-item">
+        <TechIcon name="GitHub" />
+        {facts.repo.replace(/^https?:\/\/(www\.)?github\.com\//, '').split('/').flatMap((piece, i) => (i ? ['/', <wbr key={i} />, piece] : [piece]))}
+      </a>
+    )],
+  ].filter(([, value]) => value);
+  return (
+    <div className="project-overview">
+      <div className="project-overview-body">
+        <div>
+          <p className="description">{description}</p>
+          {impact && <p className="impact"><span className="green">{t().impact}</span>{impact}</p>}
+          {actions.length > 0 && <Line line={{ actions }} onRun={onRun} onAction={onAction} />}
+        </div>
+        <Facts title={t().aboutFacts} rows={rows} />
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Objectif, fonctions, technique d'une fiche projet : trois cadres titrés (même dessin que « en bref »),
+ * côte à côte si le terminal a la place, sinon empilés. Le ✓ garde le clin d'œil au « [OK] » du terminal.
+ */
+// Icône propre à chaque section, dans l'ordre : objectif (cible/étoile), fonctions (réglages), technique (puce).
+const STEP_ICONS = ['star', 'sliders', 'chip'];
+
+function ProjectSteps({ steps }) {
+  return (
+    <div className="project-steps">
+      <div className="project-steps-grid">
+        {steps.map((step, i) => (
+          <div key={step.number} className="facts step-card">
+            <p className="facts-title step-card-title">
+              <PixelIcon name={STEP_ICONS[i] ?? 'check'} className="green" /> <span className="dim">{step.number}</span> {step.label}
+            </p>
+            <p>{step.text}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Stack d'une fiche projet, logos compris. Chaque techno présente ailleurs ouvre la liste filtrée ;
+ * sans `onRun` (ancienne sortie), simple texte.
+ */
+function StackLinks({ names, onRun }) {
+  return (
+    // Pas de séparateur « · » : il resterait orphelin en bout de ligne quand la stack passe à la ligne ;
+    // l'espacement (gap) suffit à distinguer les technos, chacune avec son logo.
+    <span className="stack-links">
+      {names.map((tech) => (
+        <span key={tech} className="stack-chunk">
+          {onRun ? (
+            <button type="button" className="stack-item stack-filter" title={t().projectFilterHint(tech)}
+              onClick={() => onRun(`projects ${tech.toLowerCase()}`)}>
+              <TechIcon name={tech} />{tech}
+            </button>
+          ) : <span className="stack-item"><TechIcon name={tech} />{tech}</span>}
+        </span>
+      ))}
+    </span>
+  );
+}
+
+/** Infos pratiques dans un cadre titré (même dessin que le formulaire de contact) : libellé, valeur. */
+function Facts({ title, rows }) {
+  if (!rows.length) return null;
+  return (
+    <div className="facts">
+      <p className="facts-title">{title}</p>
+      <dl>
+        {rows.map(([key, value]) => (
+          <div key={key} className="facts-row"><dt className="blue">{key}</dt><dd>{value}</dd></div>
+        ))}
+      </dl>
     </div>
   );
 }
@@ -240,14 +385,41 @@ function CopyButton({ text }) {
   );
 }
 
-function Skill({ name, count, max }) {
+/**
+ * Une compétence : logo, nom, barre. Si des projets du site l'utilisent (et que la sortie est active),
+ * le nom devient un bouton qui ouvre `projects <techno>`.
+ */
+function Skill({ name, count, max, hasProjects, onRun }) {
   const [percent] = useProgress(SKILL_MS);
+  const label = (
+    <>
+      {/* Case de largeur fixe, vide si pas de logo : les noms et les barres restent alignés. */}
+      <span className="icon-slot"><TechIcon name={name} /></span>
+      <span className="skill-name">{name}</span>
+    </>
+  );
   return (
     <p className="skill">
-      {/* Case de largeur fixe, vide si pas de logo : les noms et les barres restent alignés. */}
-      <span><span className="icon-slot"><TechIcon name={name} /></span>{name.padEnd(13)}</span>
+      {hasProjects && onRun ? (
+        <button type="button" className="skill-label is-link" title={t().skillSeeProjects(name)}
+          onClick={() => onRun(`projects ${name.toLowerCase()}`)}>{label}</button>
+      ) : <span className="skill-label">{label}</span>}
       <Bar percent={Math.round((count / max) * percent)} label={String(count)} unit={t().projectUnit(count)} />
     </p>
+  );
+}
+
+/** Tableau des compétences : une carte par famille, en grille (deux colonnes si la place le permet). */
+function SkillBoard({ groups, max, onRun }) {
+  return (
+    <div className="skill-board">
+      {groups.map((group) => (
+        <section key={group.id} className="skill-card">
+          <p className="group-title">{group.label}</p>
+          {group.skills.map((skill) => <Skill key={skill.name} {...skill} max={max} onRun={onRun} />)}
+        </section>
+      ))}
+    </div>
   );
 }
 
@@ -273,14 +445,124 @@ function Neofetch({ rows }) {
   );
 }
 
+// Aperçu au survol : seulement avec une vraie souris (pas d'aperçu collé sous le doigt sur mobile).
+const CAN_HOVER = typeof window !== 'undefined' && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+const PREVIEW_WIDTH = 240;
+
+/** Place l'aperçu à droite du pointeur, ou à gauche s'il sortirait de l'écran. */
+function previewPosition(event) {
+  const x = event.clientX + 18 + PREVIEW_WIDTH > window.innerWidth ? event.clientX - 18 - PREVIEW_WIDTH : event.clientX + 18;
+  return { left: x, top: Math.min(event.clientY + 14, window.innerHeight - PREVIEW_WIDTH * 0.625 - 8) };
+}
+
+/**
+ * Liste de la commande `projects` : compteur, intertitres par catégorie, puis une ligne par projet
+ * (identifiant, nom + type, technologies cliquables qui filtrent, statut).
+ * Sans `onRun` (ancienne sortie), tout reste affiché mais plus rien n'est cliquable.
+ * IMPORTANT : la ligne n'est pas un seul bouton, car les technologies sont elles-mêmes des boutons
+ * (un bouton dans un bouton est invalide) ; le bouton principal porte le focus et le clavier,
+ * le clic ailleurs sur la ligne n'est qu'un raccourci souris.
+ */
+function ProjectList({ groups, summary, isFiltered, onRun }) {
+  const listRef = useRef(null);
+  const [preview, setPreview] = useState(null);
+  const isActive = Boolean(onRun);
+
+  /** ↑ ↓ Début Fin : passe d'un projet à l'autre ; Échap rend la main à la saisie du terminal. */
+  function onKeyDown(event) {
+    const buttons = [...listRef.current.querySelectorAll('.project-row-main')];
+    const index = buttons.indexOf(event.currentTarget);
+    const target = { ArrowDown: index + 1, ArrowUp: index - 1, Home: 0, End: buttons.length - 1 }[event.key];
+    if (target !== undefined) {
+      event.preventDefault();
+      buttons[Math.max(0, Math.min(buttons.length - 1, target))].focus();
+    } else if (event.key === 'Escape') {
+      document.getElementById('cmd')?.focus();
+    }
+  }
+
+  return (
+    <div className="project-list" ref={listRef}>
+      <p className="project-summary">
+        <span className="dim">{summary}</span>
+        {isFiltered && isActive && (
+          <button type="button" className="link project-all" onClick={() => onRun('projects')}>{t().projectAll}</button>
+        )}
+      </p>
+      {groups.map((group) => (
+        <section key={group.id} className="project-group" aria-label={group.label}>
+          <p className="project-group-title">{group.label} <span className="dim">({group.rows.length})</span></p>
+          {group.rows.map((row) => {
+            const open = () => onRun(`projects ${row.id}`);
+            const hover = CAN_HOVER && isActive && row.shot ? {
+              onPointerMove: (e) => setPreview({ shot: row.shot, ...previewPosition(e) }),
+              onPointerLeave: () => setPreview(null),
+            } : {};
+            const MainTag = isActive ? 'button' : 'span';
+            return (
+              <div key={row.id} className={`project-row${isActive ? ' is-active' : ''}`} onClick={isActive ? open : undefined} {...hover}>
+                <MainTag className="project-row-main" {...(isActive ? { type: 'button', onClick: (e) => { e.stopPropagation(); open(); }, onKeyDown } : {})}>
+                  <span className="project-row-id">{row.id}</span>
+                  <span className="project-row-title">
+                    <span className="project-row-name">{row.name}</span>
+                    {row.isGame && <span className="project-row-badge" title={t().playable}>▶</span>}
+                    {row.kind && <span className="project-row-kind">{row.kind}</span>}
+                    {row.period && <span className="project-row-period"> · {row.period}</span>}
+                  </span>
+                </MainTag>
+                <span className="project-row-stack dim">
+                  {row.stack.map((tech, j) => (
+                    <Fragment key={tech}>
+                      {j > 0 && ' · '}
+                      {isActive ? (
+                        <button type="button" className="stack-item stack-filter" title={t().projectFilterHint(tech)}
+                          onClick={(e) => { e.stopPropagation(); onRun(`projects ${tech.toLowerCase()}`); }}>
+                          <TechIcon name={tech} />{tech}
+                        </button>
+                      ) : <span className="stack-item"><TechIcon name={tech} />{tech}</span>}
+                    </Fragment>
+                  ))}
+                </span>
+                <span className={`project-status is-${row.status}`}>{t().projectStatus[row.status]}</span>
+              </div>
+            );
+          })}
+        </section>
+      ))}
+      {/* isActive : après un clic, la liste devient une ancienne sortie ; l'aperçu ne doit pas y rester accroché. */}
+      {preview && isActive && (
+        <img className="project-preview" src={`${import.meta.env.BASE_URL}shots/${preview.shot.file}`} alt=""
+          style={{ left: preview.left, top: preview.top, width: PREVIEW_WIDTH, objectPosition: preview.shot.position ?? 'top left' }} />
+      )}
+    </div>
+  );
+}
+
 /** Une ligne de sortie. `onRun` absent = ancienne sortie : les commandes cliquables redeviennent du texte. */
 function Line({ line, onRun, onAction }) {
   if (line.neofetch) return <Neofetch rows={line.neofetch} />;
-  if (line.koto !== undefined) return <KotoReply text={line.koto} isStreaming={line.isStreaming} />;
+  if (line.koto !== undefined) return <KotoReply text={line.koto} isStreaming={line.isStreaming} onRun={onRun} />;
   if (line.skill) return <Skill {...line.skill} />;
+  if (line.skillBoard) return <SkillBoard groups={line.skillBoard} max={line.max} onRun={onRun} />;
   if (line.shots) return <Shots items={line.shots} />;
   if (line.portrait) return <Portrait />;
+  if (line.about) return <AboutIntro {...line.about} />;
+  if (line.projectHead) return <ProjectHead {...line.projectHead} />;
+  if (line.projectSteps) return <ProjectSteps steps={line.projectSteps} />;
+  if (line.projectOverview) return <ProjectOverview {...line.projectOverview} onRun={onRun} onAction={onAction} />;
+  if (line.navRow) {
+    // Liens de navigation sur une seule ligne (fiche projet : retour, précédent, suivant).
+    return (
+      <p className="nav-row">
+        {line.navRow.map((item, i) => (item ? (
+          <button key={item.cmd} type="button" className="link" title={item.title} onClick={() => onRun?.(item.cmd)}>{item.label}</button>
+        ) : <span key={i} />))}
+      </p>
+    );
+  }
+  if (line.facts) return <Facts {...line.facts} />;
   if (line.projectCards) return <ProjectCards items={line.projectCards} onRun={onAction} />;
+  if (line.projectList) return <ProjectList {...line.projectList} onRun={onRun} />;
   if (line.choices) {
     // Réglages de `config` : une rangée par réglage, chaque valeur cliquable, la valeur active marquée.
     return line.choices.map(({ label, options }) => (

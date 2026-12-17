@@ -17,9 +17,6 @@ const line = (text, extra = {}) => ({ text, ...extra });
 /** Ligne multicolore : chaque segment est un couple [texte, couleur?]. */
 const parts = (segments, extra = {}) => ({ parts: segments, ...extra });
 
-const step = (number, label, text) =>
-  parts([['[OK] ', 'green'], [`${number} `, 'dim'], [label.padEnd(11), 'blue'], [text]]);
-
 const profile = () => getProfile(getCurrentLang());
 const projects = () => getProjects(getCurrentLang());
 
@@ -36,37 +33,113 @@ function formatUptime(ms) {
   return `${Math.floor(seconds / 60)} min ${String(seconds % 60).padStart(2, '0')} s`;
 }
 
-// La stack (3 technologies) suit le titre, alignée en colonne : on voit de quoi il s'agit avant de cliquer.
-const projectList = () => {
-  const list = projects();
-  const width = Math.max(...list.map((p) => p.title.length));
+// Ordre des intertitres de la liste ; dans chaque groupe, les projets gardent l'ordre de data.js (récents d'abord).
+const PROJECT_CATEGORIES = ['games', 'web', 'desktop', 'automation'];
+
+/** Statut affiché en bout de ligne, déduit des liens : rien à tenir à jour à la main (sauf isOngoing). */
+function projectStatus(p) {
+  if (p.url) return 'online';
+  if (p.isOngoing) return 'ongoing';
+  return p.repo ? 'open' : 'private';
+}
+
+/** Toutes les technologies citées, pour le filtre et la complétion (« node.js », « pixel art »…). */
+const allTechs = () => [...new Set(projects().flatMap((p) => p.stack))];
+
+/** Projets correspondant au filtre (catégorie ou technologie, casse ignorée) et libellé du filtre ; null si rien. */
+function filterProjects(filter) {
+  if (PROJECT_CATEGORIES.includes(filter)) {
+    return { list: projects().filter((p) => p.category === filter), label: t().projectCategories[filter] };
+  }
+  const tech = allTechs().find((name) => name.toLowerCase() === filter);
+  return tech ? { list: projects().filter((p) => p.stack.includes(tech)), label: tech } : null;
+}
+
+/**
+ * Liste des projets, rangée par catégorie, éventuellement filtrée.
+ * Un seul objet `projectList` (rendu par ProjectList) : la navigation clavier et l'aperçu au survol
+ * ont besoin de toute la liste, pas de lignes indépendantes.
+ * @param {string} [filter] catégorie ou technologie, en minuscules
+ */
+function projectList(filter) {
+  const all = projects();
+  const { list, label } = filter ? filterProjects(filter) : { list: all, label: null };
+  const groups = PROJECT_CATEGORIES.map((id) => ({
+    id,
+    label: t().projectCategories[id],
+    rows: list.filter((p) => p.category === id).map((p) => {
+      const [name, kind] = p.title.split(' — ');
+      return {
+        id: p.id, name, kind, period: p.period, stack: p.stack.slice(0, 3), status: projectStatus(p),
+        isGame: Boolean(p.isGame && p.url), shot: p.cover ?? p.shots?.[0],
+      };
+    }),
+  })).filter((g) => g.rows.length);
+  const summary = label
+    ? t().projectFiltered(list.length, label)
+    : t().projectCounts({ total: all.length, playable: all.filter((p) => p.isGame && p.url).length, open: all.filter((p) => p.repo).length });
   return [
-    ...list.map((p) =>
-      parts([[`  ${p.id.padEnd(12)}`, 'blue'], [p.title.padEnd(width)], [{ stack: p.stack.slice(0, 3) }, 'dim']], { cmd: `projects ${p.id}`, tone: 'project-row' }),
-    ),
+    { projectList: { groups, summary, isFiltered: Boolean(label) } },
     line(t().projectHint, { tone: 'dim' }),
+    line(t().projectKeys, { tone: 'dim project-keys' }),
   ];
-};
+}
 
 function projectDetail(id) {
   const project = projects().find((p) => p.id === id);
-  if (!project) return [line(t().projectNotFound(id), { tone: 'error' }), ...projectList()];
+  if (!project) {
+    // « projects react », « projects games » : un filtre plutôt qu'un projet.
+    if (filterProjects(id)) return projectList(id);
+    return [line(t().projectNotFound(id), { tone: 'error' }), ...projectList()];
+  }
   const [goal, features, tech] = t().steps;
+  const [name, kind] = project.title.split(' — ');
+  // Précédent / suivant dans l'ordre de la liste : on enchaîne les fiches sans repasser par `projects`.
+  const all = projects();
+  const index = all.indexOf(project);
+  const [prev, next] = [all[index - 1], all[index + 1]];
+  const actions = [
+    // Jeux : « jouer » en premier, c'est ce que le visiteur veut faire ; sinon la démo, s'il y en a une.
+    ...(project.url ? [{ label: project.isGame ? t().play : t().demoOpen, url: project.url, isPrimary: true }] : []),
+    ...(project.repo ? [{ label: t().codeOpen, url: project.repo }] : []),
+  ];
   return [
     { loader: t().loading(project.id) },
-    line(project.title, { tone: 'title' }),
-    line(project.description, { tone: 'description' }),
-    ...(project.impact ? [parts([[t().impact, 'green'], [project.impact]], { tone: 'impact' })] : []),
-    // Jeux : le bouton « jouer » avant les captures, c'est ce que le visiteur veut faire en premier.
-    ...(project.isGame && project.url ? [{ actions: [{ label: t().play, url: project.url, isPrimary: true }] }] : []),
-    ...(project.shots?.length ? [{ shots: project.shots }] : []),
-    step('01/03', goal, project.goal),
-    step('02/03', features, project.features),
-    step('03/03', tech, project.tech),
-    parts([[t().stack, 'dim'], [project.stack.join(', ')]]),
-    ...(project.url ? [parts([[t().demo, 'dim'], [project.url]], { url: project.url })] : []),
-    ...(project.repo ? [parts([[t().code, 'dim'], [project.repo.replace(/^https?:\/\//, '')]], { url: project.repo })] : []),
-    line(t().back, { cmd: 'projects', isNav: true }),
+    { projectHead: { name, kind } },
+    {
+      // Texte et boutons à gauche, fiche « en bref » à droite (dessous si la place manque) : ProjectOverview.
+      projectOverview: {
+        description: project.description,
+        impact: project.impact,
+        actions,
+        facts: {
+          category: t().projectCategories[project.category],
+          status: projectStatus(project),
+          period: project.period,
+          stack: project.stack,
+          repo: project.repo,
+        },
+      },
+    },
+    ...(project.shots?.length ? [
+      parts([[t().shotsTitle], [` (${project.shots.length}) · ${t().shotsHint}`, 'dim']], { tone: 'group-title section-gap' }),
+      { shots: project.shots },
+    ] : []),
+    line(t().detailsTitle, { tone: 'group-title section-gap' }),
+    // Trois cadres côte à côte si la place le permet (ProjectSteps), sinon les uns sous les autres.
+    {
+      projectSteps: [[goal, project.goal], [features, project.features], [tech, project.tech]]
+        .map(([label, text], i) => ({ number: `0${i + 1}`, label, text })),
+    },
+    {
+      isNav: true,
+      // Trois places fixes : précédent à gauche, liste au milieu, suivant à droite (null = place vide).
+      navRow: [
+        prev ? { label: `← ${prev.title.split(' — ')[0]}`, cmd: `projects ${prev.id}`, title: t().prevProject } : null,
+        { label: t().allProjects, cmd: 'projects' },
+        next ? { label: `${next.title.split(' — ')[0]} →`, cmd: `projects ${next.id}`, title: t().nextProject } : null,
+      ],
+    },
   ];
 }
 
@@ -179,27 +252,34 @@ export const COMMANDS = {
     isPage: true,
     run: () => {
       const p = profile();
+      // Libellé sans son « : » final : dans le cadre « en bref », la colonne fait office de séparateur.
+      const label = (text) => text.replace(/\s*:\s*$/, '');
       return [
-        // Ma photo en art ASCII : à droite du texte sur ordinateur, au-dessus sur téléphone.
-        { portrait: true },
-        line(p.name, { tone: 'title' }),
-        line(p.role, { tone: 'dim' }),
-        // Première ligne mise en avant (le « salut »), puis des paragraphes aérés : c'est un texte à lire,
-        // pas une sortie de commande. Les infos pratiques suivent, séparées par un espace.
-        ...p.about.map((text, i) => line(text, { tone: i ? 'para' : 'para greeting' })),
-        ...(p.location ? [parts([[t().location, 'blue'], [p.location]], { tone: 'entry-head' })] : []),
-        ...(p.availability ? [parts([[t().availability, 'blue'], [p.availability]])] : []),
-        ...(p.languages ? [parts([[t().languages, 'blue'], [p.languages]])] : []),
-        ...(p.hobbies ? [parts([[t().hobbies, 'blue'], [p.hobbies]])] : []),
+        // Texte et portrait ASCII côte à côte (le portrait au-dessus sur téléphone) : voir AboutIntro.
+        { about: { name: p.name, role: p.role, paragraphs: p.about } },
+        {
+          facts: {
+            title: t().aboutFacts,
+            rows: [
+              [t().location, p.location], [t().availability, p.availability],
+              [t().languages, p.languages], [t().hobbies, p.hobbies],
+            ].filter(([, value]) => value).map(([key, value]) => [label(key), value]),
+          },
+        },
         ...testimonialLines(),
-        line(t().toExperience, { cmd: 'experience', isNav: true }),
-        line(t().toContact, { cmd: 'contact', isNav: true }),
+        {
+          actions: [
+            { label: `${t().aboutToExperience} →`, cmd: 'experience', isPrimary: true },
+            { label: t().homeContact, cmd: 'contact' },
+            ...(CV_FILE ? [{ label: t().homeCv, url: cvDoc().file, download: cvDoc().file }] : []),
+          ],
+        },
       ];
     },
   },
   projects: {
     isPage: true,
-    args: () => projects().map((p) => p.id),
+    args: () => [...projects().map((p) => p.id), ...PROJECT_CATEGORIES, ...allTechs().map((name) => name.toLowerCase())],
     run: (arg) => (arg ? projectDetail(arg) : projectList()),
   },
   experience: {
@@ -213,18 +293,26 @@ export const COMMANDS = {
   },
   skills: {
     isPage: true,
-    run: () =>
-      // skill-group : un peu d'air avant chaque section, sauf la première (collée à la commande).
-      Object.entries(SKILLS).flatMap(([group, skills], i) => [
-        parts([['▸ ', 'purple'], [t().skillGroups[group] ?? group]], i ? { tone: 'skill-group' } : {}),
-        ...Object.entries(skills).map(([name, count]) => ({ skill: { name, count, max: MAX_SKILL_COUNT } })),
-      ]).concat(
+    run: () => {
+      // Technologies présentes dans les projets du site : seules celles-là ouvrent la liste filtrée.
+      const shown = new Set(allTechs());
+      return [
+        line(t().skillsIntro, { tone: 'dim' }),
+        {
+          skillBoard: Object.entries(SKILLS).map(([group, skills]) => ({
+            id: group,
+            label: t().skillGroups[group] ?? group,
+            skills: Object.entries(skills).map(([name, count]) => ({ name, count, hasProjects: shown.has(name) })),
+          })),
+          max: MAX_SKILL_COUNT,
+        },
         line(t().toolsIntro, { tone: 'dim entry-head' }),
-        getTools(getCurrentLang()).flatMap(([group, items], i) => [
-          parts([['▸ ', 'purple'], [group]], i ? { tone: 'skill-group' } : {}),
+        ...getTools(getCurrentLang()).flatMap(([group, items], i) => [
+          line(group, { tone: `group-title${i ? ' skill-group' : ''}` }),
           { tags: items },
         ]),
-      ),
+      ];
+    },
   },
   contact: {
     isPage: true,
@@ -426,7 +514,13 @@ export const COMMANDS = {
         },
         // Les preuves tout de suite : 3 projets en cartes (capture + objectif), un clic pour le détail.
         line(t().homeRecent, { tone: 'section-title entry-head' }),
-        { projectCards: projects().filter((pr) => !pr.isSelf).slice(0, 3).map((pr) => ({ id: pr.id, title: pr.title, goal: pr.goal, shot: pr.shots?.[0] })) },
+        {
+          projectCards: projects().filter((pr) => !pr.isSelf).slice(0, 3).map((pr) => ({
+            id: pr.id, title: pr.title, goal: pr.goal, stack: pr.stack.slice(0, 3), isGame: Boolean(pr.isGame && pr.url),
+            // `cover` : vignette choisie et son cadrage ; à défaut, la première capture, cadrée en haut.
+            shot: pr.cover ?? pr.shots?.[0],
+          })),
+        },
         line(t().homeAllProjects, { cmd: 'projects', isNav: true }),
         ...testimonialLines(),
       ];

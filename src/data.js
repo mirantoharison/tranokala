@@ -132,9 +132,15 @@ export const EDUCATION = [
 // impact (facultatif) = le résultat concret, en une phrase (« 3 h de saisie économisées par jour »).
 // Affiché en vert juste sous la description ; vide = pas de ligne. Les 3 premiers projets sont aussi
 // montrés en cartes sur l'écran d'accueil : mettre en tête ceux qu'on veut voir en premier.
+// Champs de liste (commande projects) :
+// - category : games | web | desktop | automation, l'intertitre sous lequel le projet est rangé ;
+// - period (facultatif) : texte libre affiché après le type, ex. « 2025 » ou « 2024 – 2025 » ;
+// - isOngoing (facultatif) : étiquette « en cours », si le projet n'a pas de démo en ligne.
+// L'étiquette de statut se déduit des liens : démo (url) → en ligne, dépôt (repo) → open source, sinon privé.
 export const PROJECTS = [
   {
     id: 'tranokala',
+    category: 'web',
     // Ce site lui-même : listé, mais jamais « à la une » ni en carte d'accueil (le visiteur est déjà dessus).
     isSelf: true,
     title: 'Tranokala — ce portfolio',
@@ -156,6 +162,7 @@ export const PROJECTS = [
   },
   {
     id: 'kingrail',
+    category: 'games',
     title: 'Kingrail — jeu de plateau ferroviaire',
     description:
       'Kingrail est un jeu de plateau ferroviaire de 2 à 4 joueurs, sur une carte générée à chaque partie. On prend le contrôle des gares, on construit des voies à péage, on gère son argent entre événements, contrats de livraison et train fantôme, contre l’IA ou en ligne entre amis.',
@@ -167,6 +174,8 @@ export const PROJECTS = [
     // Jeu jouable dans le navigateur : bouton « jouer » en tête de la fiche.
     isGame: true,
     repo: 'https://github.com/mirantoharison/kingrail',
+    // Vignette des cartes de l'accueil : la carte du réseau, plus parlante que l'écran d'accueil sombre.
+    cover: { file: 'kingrail/04-en-route.webp', position: '50% 42%' },
     shots: [
       { file: 'kingrail/01-accueil.webp', caption: 'écran d’accueil' },
       { file: 'kingrail/02-preparation.webp', caption: 'préparation de la partie' },
@@ -176,6 +185,7 @@ export const PROJECTS = [
   },
   {
     id: 'seaquest',
+    category: 'games',
     title: 'Sea Quest — jeu de gestion en pixel art',
     description:
       'Sea Quest est un jeu de gestion en pixel art : des naufragés rebâtissent une ville, puis lèvent une flotte et une armée. Batailles terrestres et navales, histoire en 35 chapitres et 8 actes, le tout dans un seul fichier HTML jouable hors ligne.',
@@ -187,6 +197,7 @@ export const PROJECTS = [
     // Jeu jouable dans le navigateur : bouton « jouer » en tête de la fiche.
     isGame: true,
     repo: 'https://github.com/mirantoharison/seaquest-beta',
+    cover: { file: 'seaquest/03-world-map.webp', position: '50% 38%' },
     shots: [
       { file: 'seaquest/01-town.webp', caption: 'ville' },
       { file: 'seaquest/02-battle.webp', caption: 'combat' },
@@ -198,6 +209,7 @@ export const PROJECTS = [
   },
   {
     id: 'seuranta',
+    category: 'desktop',
     title: 'Seuranta — contrôle parental transparent pour Windows',
     description:
       'Seuranta limite le temps d’écran d’un enfant sous Windows sans l’espionner : seule l’application au premier plan est mesurée, jamais l’écran ni les frappes. Les parents fixent quotas et horaires, et l’enfant voit exactement ce qu’ils voient.',
@@ -216,6 +228,7 @@ export const PROJECTS = [
   },
   {
     id: 'haika',
+    category: 'web',
     title: 'Haika — CRM de prospection téléphonique',
     description:
       'Haika est un CRM pour les équipes de prospection téléphonique. Chaque agent travaille depuis sa file d’appels et ses rappels, du premier contact au rendez-vous, avec imports Excel, rôles, journal d’audit et double authentification.',
@@ -238,6 +251,7 @@ export const PROJECTS = [
   },
   {
     id: 'baridi',
+    category: 'desktop',
     title: 'Baridi — contrôle des ventilateurs pour portables ASUS',
     description:
       'Baridi pilote les ventilateurs d’un portable ASUS sous Windows, là où l’outil d’origine ne fonctionnait plus. Un contrôleur Go, installable en service Windows, expose une API locale ; une interface React dans une coque Tauri affiche la température et l’état des ventilateurs.',
@@ -251,6 +265,7 @@ export const PROJECTS = [
   },
   {
     id: 'zarao',
+    category: 'desktop',
     title: 'Zarao — lecteur de médias malagasy',
     description:
       'Zarao est un lecteur audio et vidéo pensé pour le public malagasy. Il lit presque tous les formats, convertit à la volée les autres, et offre bibliothèque, listes de lecture, égaliseur, paroles synchronisées et sous-titres.',
@@ -268,6 +283,7 @@ export const PROJECTS = [
   },
   {
     id: 'nemo',
+    category: 'automation',
     title: 'Nemo — plateforme d’agents vocaux IA',
     description:
       'Nemo permet de créer des agents vocaux IA qui tiennent une vraie conversation téléphonique. Chaque agent a son modèle de langage, ses outils et ses connaissances ; la plateforme gère autour les campagnes d’appels, les enregistrements et la facturation par crédits.',
@@ -288,6 +304,7 @@ export const PROJECTS = [
   },
   {
     id: 'kinga',
+    category: 'web',
     title: 'Kinga — application de covoiturage',
     description:
       'Kinga est une application mobile de covoiturage : le conducteur publie son trajet, les passagers le trouvent sur une carte et réservent leur place. Paiements, avis et messagerie en temps réel complètent le parcours.',
@@ -310,6 +327,7 @@ export const PROJECTS = [
   },
   {
     id: 'scrapers',
+    category: 'automation',
     title: 'Scrapers Google Maps et data.gouv',
     description:
       'Trois outils en ligne de commande pour constituer des bases d’entreprises : avis Google Maps, API « Recherche d’entreprises » de data.gouv.fr et classeur Excel final. Ils tiennent de gros volumes grâce à SQLite et aux exports en streaming.',
@@ -322,6 +340,7 @@ export const PROJECTS = [
   },
   {
     id: 'kalamita',
+    category: 'automation',
     title: 'Kalamita — plateforme d’automatisation',
     description:
       'Kalamita pilote un navigateur à la place de l’utilisateur. On assemble sélecteurs, actions et liens en campagnes, exécutées en file d’attente, puis on exporte les données récoltées en Excel ou en CSV.',

@@ -22,8 +22,11 @@ function mailtoUrl({ name, email, whatsapp, message }) {
   return `mailto:${EMAIL}?subject=${encodeURIComponent(t().formSubject(name))}&body=${encodeURIComponent(body)}`;
 }
 
+// Compteur en couleur d'alerte à l'approche de la limite : on prévient avant que la saisie bloque.
+const NEAR_LIMIT = MAX_MESSAGE * 0.9;
+
 /**
- * Formulaire de message façon terminal, affiché par `contact`.
+ * Formulaire de message façon terminal, affiché par `contact`, dans un cadre comme les panneaux latéraux.
  * Nom, e-mail et message obligatoires ; WhatsApp facultatif, pour ne pas décourager ceux qui n'en ont pas.
  */
 export function ContactForm() {
@@ -58,6 +61,17 @@ export function ContactForm() {
     }
   }
 
+  // Envoyé : le formulaire laisse place à la confirmation, avec de quoi écrire un autre message.
+  if (status === 'sent') {
+    return (
+      <div className="contact-form is-sent" role="status">
+        <p className="form-title">{t().formTitle}</p>
+        <p className="green">{t().formSent}</p>
+        <button type="button" className="link form-again" onClick={() => setStatus('idle')}>{t().formAgain}</button>
+      </div>
+    );
+  }
+
   const field = (key, label, input) => (
     <label className="form-row">
       <span className="form-label">{label}</span>
@@ -71,22 +85,25 @@ export function ContactForm() {
     <form className="contact-form" onSubmit={send}>
       <p className="form-title">{t().formTitle}</p>
       {field('name', t().formName,
-        <input name="name" required maxLength={80} autoComplete="name" value={fields.name} onChange={update('name')} disabled={isSending} />)}
+        <input name="name" required maxLength={80} autoComplete="name" placeholder={t().formNameHint}
+          value={fields.name} onChange={update('name')} disabled={isSending} />)}
       {field('email', t().formEmail,
-        <input name="email" type="email" required maxLength={120} autoComplete="email" value={fields.email} onChange={update('email')} disabled={isSending} />)}
+        <input name="email" type="email" required maxLength={120} autoComplete="email" placeholder={t().formEmailHint}
+          value={fields.email} onChange={update('email')} disabled={isSending} />)}
       {field('whatsapp', t().formWhatsapp,
         <input name="whatsapp" type="tel" inputMode="tel" pattern={WHATSAPP_PATTERN} maxLength={20} autoComplete="tel"
           placeholder={t().formOptional} title={t().formWhatsappHint} value={fields.whatsapp} onChange={update('whatsapp')} disabled={isSending} />)}
       {field('message', t().formMessage,
-        <textarea name="message" required rows={4} maxLength={MAX_MESSAGE} value={fields.message} onChange={update('message')} disabled={isSending} />)}
+        <textarea name="message" required rows={4} maxLength={MAX_MESSAGE} placeholder={t().formMessageHint}
+          value={fields.message} onChange={update('message')} disabled={isSending} />)}
       {/* Piège à robots (_gotcha) : invisible pour un humain, Formspree ignore l'envoi s'il est rempli. */}
       <input className="form-trap" name="_gotcha" tabIndex={-1} autoComplete="off" aria-hidden="true" />
       <p className="form-footer">
-        <button type="submit" className="action primary" disabled={isSending}>{isSending ? t().formSending : t().formSend}</button>
-        <span className="form-count dim">{fields.message.length}/{MAX_MESSAGE}</span>
+        <button type="submit" className="action primary" disabled={isSending}>{isSending ? t().formSending : `${t().formSend} →`}</button>
+        <span className="form-note dim">{t().formPrivacy}</span>
+        <span className={`form-count ${fields.message.length >= NEAR_LIMIT ? 'pink' : 'dim'}`}>{fields.message.length}/{MAX_MESSAGE}</span>
       </p>
       <p className={`form-status ${status === 'error' ? 'error' : 'green'}`} role="status">
-        {status === 'sent' && t().formSent}
         {status === 'mailto' && t().formMailto}
         {status === 'error' && (
           <>
