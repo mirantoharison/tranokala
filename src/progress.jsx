@@ -81,7 +81,7 @@ export function Status({ isDone }) {
   return (
     <span className="status-busy" role="img" aria-label={t().running}>
       <span className="dim" aria-hidden="true">[</span>
-      <span className="spinner-slot purple" aria-hidden="true"><Spinner /></span>
+      <span className="spinner-slot blue" aria-hidden="true"><Spinner /></span>
       <span className="dim" aria-hidden="true">]</span>
     </span>
   );

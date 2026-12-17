@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { PROFILE } from './data.js';
 import { Bar, Status, WIDE_BAR_CELLS, useProgress } from './progress.jsx';
-import { Shots } from './Shots.jsx';
+import { Shots, thumbUrl } from './Shots.jsx';
 import { t } from './i18n.js';
 import { getIcon } from './icons.js';
 import { getBrandLogo } from './brandLogos.js';
@@ -169,7 +169,7 @@ function ProjectCards({ items, onRun }) {
             {item.shot && (
               <span className="project-card-shot">
                 {/* Vignette décorative : le texte de la carte dit déjà de quoi il s'agit. */}
-                <img src={`${import.meta.env.BASE_URL}shots/${item.shot.file}`} alt="" loading="lazy" decoding="async"
+                <img src={thumbUrl(item.shot.file)} alt="" loading="lazy" decoding="async"
                   style={item.shot.position ? { objectPosition: item.shot.position } : undefined} />
                 {item.isGame && <span className="project-card-badge" title={t().playable}>▶<span className="badge-label"> {t().playable}</span></span>}
               </span>
@@ -256,6 +256,57 @@ function ProjectOverview({ description, impact, actions, facts, onRun, onAction 
  * Objectif, fonctions, technique d'une fiche projet : trois cadres titrés (même dessin que « en bref »),
  * côte à côte si le terminal a la place, sinon empilés. Le ✓ garde le clin d'œil au « [OK] » du terminal.
  */
+// Délai entre deux étapes de la méthode : le temps de voir la précédente se poser, sans faire attendre.
+const METHOD_STEP_MS = 650;
+
+/**
+ * Méthode de travail : une frise verticale d'étapes numérotées qui apparaissent l'une après l'autre,
+ * puis le bouton de contact.
+ * IMPORTANT : seulement pour la sortie qu'on vient de lancer (isLive). Une sortie restaurée de l'historique,
+ * ou le mouvement réduit demandé par le système, affiche tout d'un coup. « tout afficher » saute l'attente.
+ * @param {{ steps: {id: string, number: string, icon: string, title: string, text: string}[], isLive: boolean, onAction?: (cmd: string) => void }} props
+ */
+function MethodSteps({ steps, isLive, onAction }) {
+  const isInstant = !isLive || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const [shown, setShown] = useState(isInstant ? steps.length : 1);
+  const isDone = shown >= steps.length;
+  useEffect(() => {
+    if (isDone) return undefined;
+    const timer = setTimeout(() => setShown((n) => n + 1), METHOD_STEP_MS);
+    return () => clearTimeout(timer);
+  }, [shown, isDone]);
+  return (
+    <div className="method">
+      <ol className="method-steps">
+        {steps.slice(0, shown).map((step) => (
+          <li key={step.id} className={`method-step${isInstant ? '' : ' is-new'}`}>
+            <span className="method-marker" aria-hidden="true"><PixelIcon name={step.icon} className="green" /></span>
+            <div className="facts step-card method-card">
+              <p className="facts-title step-card-title">
+                {/* Sur mobile, la frise disparaît faute de place : l'icône passe dans le titre. */}
+                <PixelIcon name={step.icon} className="green method-title-icon" />
+                <span className="dim">{step.number}</span> {step.title}
+              </p>
+              <p>{step.text}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+      {isDone ? (
+        <p className="actions method-actions">
+          <button type="button" className="action primary" onClick={() => onAction?.('contact')}>{t().methodContact}</button>
+          <button type="button" className="action" onClick={() => onAction?.('projects')}>{t().methodProjects}</button>
+        </p>
+      ) : (
+        <p className="method-progress dim">
+          {t().methodProgress(shown, steps.length)}{' '}
+          <button type="button" className="link" onClick={() => setShown(steps.length)}>{t().methodSkip}</button>
+        </p>
+      )}
+    </div>
+  );
+}
+
 // Icône propre à chaque section, dans l'ordre : objectif (cible/étoile), fonctions (réglages), technique (puce).
 const STEP_ICONS = ['star', 'sliders', 'chip'];
 
@@ -322,7 +373,8 @@ function Facts({ title, rows }) {
 function Portrait() {
   return (
     <div className="portrait" role="img" aria-label={t().portraitAlt}>
-      <pre style={{ '--cols': PORTRAIT.columns }} aria-hidden="true">
+      {/* steps(n) : le portrait se dévoile ligne de caractères par ligne, comme une image chargée par modem. */}
+      <pre style={{ '--cols': PORTRAIT.columns, animationTimingFunction: `steps(${PORTRAIT.lines.length}, end)` }} aria-hidden="true">
         {PORTRAIT.lines.map((segments, y) => (
           <Fragment key={y}>
             {segments.map(([color, text], i) => (
@@ -358,7 +410,62 @@ export function PixelIcon({ name, className }) {
  * IMPORTANT : navigator.clipboard n'existe qu'en HTTPS ou sur localhost ; en test sur le réseau local
  * (http://192.168…), on retombe sur l'ancienne méthode execCommand pour que le bouton marche quand même.
  */
-function CopyButton({ text }) {
+function CopyButton({ text, label = t().copy, className = 'copy' }) {
+  const [isCopied, copy] = useCopy(text);
+  return (
+    <button type="button" className={`${className}${isCopied ? ' is-done' : ''}`} onClick={copy} aria-live="polite">
+      {isCopied ? t().copied : label}
+    </button>
+  );
+}
+
+/**
+ * Pluie de caractères (commande cachée `matrix`) dans la couleur verte du thème, cinq secondes,
+ * puis elle s'efface. Mouvement réduit demandé par le système : une seule image fixe.
+ */
+function MatrixRain() {
+  const canvasRef = useRef(null);
+  const [isDone, setIsDone] = useState(false);
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    const context = canvas.getContext('2d');
+    const style = getComputedStyle(canvas);
+    const color = style.color;
+    const background = style.backgroundColor;
+    const size = 14;
+    const ratio = window.devicePixelRatio || 1;
+    canvas.width = canvas.clientWidth * ratio;
+    canvas.height = canvas.clientHeight * ratio;
+    context.scale(ratio, ratio);
+    const columns = Math.floor(canvas.clientWidth / size);
+    const drops = Array.from({ length: columns }, () => Math.floor(Math.random() * -20));
+    const glyphs = 'アイウエオカキクケコサシスセソ0123456789ABCDEF<>/{}=;';
+    context.font = `${size}px monospace`;
+    const draw = () => {
+      // Voile semi-transparent : les colonnes laissent une traîne qui s'estompe.
+      context.globalAlpha = 0.18;
+      context.fillStyle = background;
+      context.fillRect(0, 0, canvas.clientWidth, canvas.clientHeight);
+      context.globalAlpha = 1;
+      context.fillStyle = color;
+      drops.forEach((y, x) => {
+        context.fillText(glyphs[Math.floor(Math.random() * glyphs.length)], x * size, y * size);
+        drops[x] = y * size > canvas.clientHeight && Math.random() > 0.95 ? 0 : y + 1;
+      });
+    };
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      for (let i = 0; i < 30; i += 1) draw();
+      return undefined;
+    }
+    const timer = setInterval(draw, 50);
+    const stop = setTimeout(() => { clearInterval(timer); setIsDone(true); }, 5000);
+    return () => { clearInterval(timer); clearTimeout(stop); };
+  }, []);
+  return <canvas ref={canvasRef} className={`matrix-rain green${isDone ? ' is-done' : ''}`} aria-hidden="true" />;
+}
+
+/** Copie `text` dans le presse-papiers ; renvoie [vient d'être copié, copier]. */
+function useCopy(text) {
   const [isCopied, setIsCopied] = useState(false);
   useEffect(() => {
     if (!isCopied) return undefined;
@@ -378,11 +485,7 @@ function CopyButton({ text }) {
     }
     setIsCopied(true);
   };
-  return (
-    <button type="button" className={`copy${isCopied ? ' is-done' : ''}`} onClick={copy} aria-live="polite">
-      {isCopied ? t().copied : t().copy}
-    </button>
-  );
+  return [isCopied, copy];
 }
 
 /**
@@ -531,7 +634,7 @@ function ProjectList({ groups, summary, isFiltered, onRun }) {
       ))}
       {/* isActive : après un clic, la liste devient une ancienne sortie ; l'aperçu ne doit pas y rester accroché. */}
       {preview && isActive && (
-        <img className="project-preview" src={`${import.meta.env.BASE_URL}shots/${preview.shot.file}`} alt=""
+        <img className="project-preview" src={thumbUrl(preview.shot.file)} alt=""
           style={{ left: preview.left, top: preview.top, width: PREVIEW_WIDTH, objectPosition: preview.shot.position ?? 'top left' }} />
       )}
     </div>
@@ -549,7 +652,9 @@ function Line({ line, onRun, onAction }) {
   if (line.about) return <AboutIntro {...line.about} />;
   if (line.projectHead) return <ProjectHead {...line.projectHead} />;
   if (line.projectSteps) return <ProjectSteps steps={line.projectSteps} />;
+  if (line.methodSteps) return <MethodSteps steps={line.methodSteps} isLive={Boolean(onRun)} onAction={onAction} />;
   if (line.projectOverview) return <ProjectOverview {...line.projectOverview} onRun={onRun} onAction={onAction} />;
+  if (line.matrix) return <MatrixRain />;
   if (line.navRow) {
     // Liens de navigation sur une seule ligne (fiche projet : retour, précédent, suivant).
     return (
@@ -600,7 +705,9 @@ function Line({ line, onRun, onAction }) {
         {line.actions.map((a) => (
           // Bouton qui lance une commande (accueil) : actif même dans une ancienne sortie,
           // contrairement aux liens du terminal, parce qu'un visiteur le voit comme un vrai bouton.
-          a.cmd ? (
+          a.copy ? (
+            <CopyButton key={a.label} text={a.copy} label={a.label} className="action" />
+          ) : a.cmd ? (
             <button key={a.label} type="button" className={`action${a.isPrimary ? ' primary' : ''}`} onClick={() => onAction?.(a.cmd)}>
               {a.label}
             </button>

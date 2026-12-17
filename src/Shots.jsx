@@ -4,6 +4,15 @@ import { t } from './i18n.js';
 // IMPORTANT : `base: './'` dans vite.config.js — on préfixe par BASE_URL plutôt que d'écrire « /shots/… »,
 // sinon les images casseraient dès que le site est servi depuis un sous-dossier.
 const SHOTS_BASE = `${import.meta.env.BASE_URL}shots/`;
+
+/**
+ * Vignette d'une capture : « haika/01-x.webp » → « …/shots/haika/thumbs/01-x.webp » (480 px de large,
+ * scripts/make-thumbs.py). La visionneuse garde l'image d'origine.
+ * @param {string} file chemin relatif à public/shots/
+ */
+export function thumbUrl(file) {
+  return SHOTS_BASE + file.replace(/([^/]+)$/, 'thumbs/$1');
+}
 // Paliers de zoom de la visionneuse ; 1 = l'image entière tient dans le cadre.
 const ZOOM_STEPS = [1, 1.5, 2, 3, 4];
 // Pas de ZOOM_STEPS.at(-1) : Array.prototype.at manque aux navigateurs mobiles un peu anciens,
@@ -47,7 +56,13 @@ export function Shots({ items }) {
   }, []);
 
   // Navigation circulaire : après la dernière capture, on revient à la première.
-  const move = (delta) => setIndex((i) => (i + delta + items.length) % items.length);
+  // Sens du dernier déplacement, pour que la capture suivante glisse du bon côté (styles.css) ;
+  // null à l'ouverture : pas de glissement, la fenêtre a déjà son propre fondu.
+  const [direction, setDirection] = useState(null);
+  const move = (delta) => {
+    setDirection(delta > 0 ? 'next' : 'prev');
+    setIndex((i) => (i + delta + items.length) % items.length);
+  };
   /**
    * Ferme la visionneuse et remet l'index à zéro tout de suite.
    * IMPORTANT : sans cette remise à zéro directe, un événement « close » manquant laissait l'index posé,
@@ -168,8 +183,8 @@ export function Shots({ items }) {
       <div className="shots-frame">
         <div className="shots">
           {items.map((shot, i) => (
-            <button key={shot.file} type="button" className="shot" onClick={() => setIndex(i)} title={shot.caption}>
-              <img src={SHOTS_BASE + shot.file} alt={shot.caption} loading="lazy" decoding="async" />
+            <button key={shot.file} type="button" className="shot" onClick={() => { setDirection(null); setIndex(i); }} title={shot.caption}>
+              <img src={thumbUrl(shot.file)} alt={shot.caption} loading="lazy" decoding="async" />
               <span className="dim">{String(i + 1).padStart(2, '0')} {shot.caption}</span>
             </button>
           ))}
@@ -186,7 +201,7 @@ export function Shots({ items }) {
           <figure>
             <div
               ref={stageRef}
-              className={`viewer-stage${zoom > 1 ? ' is-zoomed' : ''}`}
+              className={`viewer-stage${zoom > 1 ? ' is-zoomed' : ''}${direction === 'prev' ? ' from-left' : ''}${direction ? '' : ' is-opening'}`}
               onPointerDown={onPointerDown}
               onPointerMove={onPointerMove}
               onPointerUp={onPointerUp}

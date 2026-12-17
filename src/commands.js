@@ -1,5 +1,5 @@
 import { SKILLS, CONTACT, CV_FILE, CV_FILE_EN, CV_INFO, CV_INFO_EN, TESTIMONIALS } from './data.js';
-import { getEducation, getExperience, getProfile, getProjects, getTools } from './content.js';
+import { getEducation, getExperience, getMethod, getProfile, getProjects, getTools } from './content.js';
 import { FONTS, FONT_NAMES } from './fonts.js';
 import { LANGS, getCurrentLang, setCurrentLang, t } from './i18n.js';
 import { KOTO_URL } from './koto.js';
@@ -85,6 +85,14 @@ function projectList(filter) {
   ];
 }
 
+/**
+ * Adresse de partage d'un projet : le dossier du site + projects/<id>/ (sans le #).
+ * @param {string} id
+ */
+function shareUrl(id) {
+  return `${window.location.origin}${window.location.pathname.replace(/[^/]*$/, '')}projects/${id}/`;
+}
+
 function projectDetail(id) {
   const project = projects().find((p) => p.id === id);
   if (!project) {
@@ -102,6 +110,9 @@ function projectDetail(id) {
     // Jeux : « jouer » en premier, c'est ce que le visiteur veut faire ; sinon la démo, s'il y en a une.
     ...(project.url ? [{ label: project.isGame ? t().play : t().demoOpen, url: project.url, isPrimary: true }] : []),
     ...(project.repo ? [{ label: t().codeOpen, url: project.repo }] : []),
+    // Lien de partage /projects/<id>/ (page générée au build) : LinkedIn et WhatsApp y trouvent le titre
+    // et l'image du projet, ce que le # de l'adresse habituelle (#projects/<id>) ne leur donne pas.
+    { label: t().shareLink, copy: shareUrl(project.id) },
   ];
   return [
     { loader: t().loading(project.id) },
@@ -158,7 +169,7 @@ const bullet = (text) => parts([['• ', 'green'], [text]], { tone: 'bullet' });
 function experienceLines() {
   return [
     ...getExperience(getCurrentLang()).flatMap((job, i) => [
-      parts([[{ pixel: job.icon }, 'job-icon'], [job.period, 'purple'], ['  ', 'gap'], [job.title, 'title']], { tone: i ? 'job-head entry-head' : 'job-head' }),
+      parts([[{ pixel: job.icon }, 'job-icon'], [job.period, 'blue'], ['  ', 'gap'], [job.title, 'title']], { tone: i ? 'job-head entry-head' : 'job-head' }),
       line(job.company, { tone: 'dim' }),
       ...(job.stack?.length ? [{ tags: job.stack, tone: 'job-stack' }] : []),
       ...job.points.map(bullet),
@@ -170,7 +181,7 @@ function experienceLines() {
 function educationLines() {
   return [
     ...getEducation(getCurrentLang()).flatMap((degree, i) => [
-      parts([[{ pixel: degree.icon }, 'job-icon'], [degree.period, 'purple'], ['  ', 'gap'], [degree.title, 'title']], { tone: i ? 'job-head entry-head' : 'job-head' }),
+      parts([[{ pixel: degree.icon }, 'job-icon'], [degree.period, 'blue'], ['  ', 'gap'], [degree.title, 'title']], { tone: i ? 'job-head entry-head' : 'job-head' }),
       parts([[degree.school, 'dim'], ...(degree.note ? [[` · ${degree.note}`, 'green']] : [])]),
     ]),
     line(t().toExperience, { cmd: 'experience', isNav: true }),
@@ -228,7 +239,7 @@ const FILES = {
   neofetch: 'neofetch',
   'hire-me.zip': 'sudo hire-me',
 };
-const FILE_COLORS = { 'projects/': 'blue', 'hire-me.zip': 'purple', 'cv.pdf': 'green' };
+const FILE_COLORS = { 'projects/': 'blue', 'hire-me.zip': 'orange', 'cv.pdf': 'green' };
 
 /**
  * Registre des commandes. Ajouter une entrée suffit : l'aide, les boutons
@@ -313,6 +324,18 @@ export const COMMANDS = {
         ]),
       ];
     },
+  },
+  // Méthode de travail : cinq étapes qui apparaissent l'une après l'autre (MethodSteps, Output.jsx).
+  method: {
+    isPage: true,
+    run: () => [
+      line(t().methodIntro, { tone: 'para' }),
+      {
+        methodSteps: getMethod(getCurrentLang()).map((step, i) => ({
+          id: step.id, number: String(i + 1).padStart(2, '0'), icon: step.icon, title: step.title, text: step.text,
+        })),
+      },
+    ],
   },
   contact: {
     isPage: true,
@@ -530,7 +553,49 @@ export const COMMANDS = {
   echo: { isHidden: true, run: (arg) => [line(arg)] },
   exit: { isHidden: true, run: () => [line(t().exit, { tone: 'dim' })] },
   rm: { isHidden: true, run: () => [line(t().rm, { tone: 'error' })] },
+  // Commandes tapées depuis l'arrivée, numérotées comme dans bash ; chacune se relance d'un clic.
+  history: {
+    isHidden: true,
+    run: (_arg, { history = [] } = {}) => {
+      if (!history.length) return [line(t().historyEmpty, { tone: 'dim' })];
+      return history.map((command, i) => line(`${String(i + 1).padStart(4)}  ${command}`, { cmd: command }));
+    },
+  },
+  // Heure de Miranto (Antsirabe) et celle du visiteur : utile pour savoir quand il répondra.
+  date: {
+    isHidden: true,
+    run: () => {
+      const locale = getCurrentLang() === 'en' ? 'en-GB' : 'fr-FR';
+      const format = (timeZone) => new Date().toLocaleString(locale, {
+        weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', ...(timeZone ? { timeZone } : {}),
+      });
+      return [line(t().dateHere(format('Indian/Antananarivo'))), line(t().dateYou(format()), { tone: 'dim' })];
+    },
+  },
+  ping: {
+    isHidden: true,
+    run: (arg) => {
+      const host = arg || profile().user;
+      return [
+        line(`PING ${host}: 56 data bytes`),
+        ...[1, 2, 3].map((n) => line(t().pingReply(host, n), { tone: 'dim' })),
+        line(t().pingDone, { tone: 'green' }),
+        line(t().toContact, { cmd: 'contact', isNav: true }),
+      ];
+    },
+  },
+  // Le classique « comment on sort de vim ? » : :q, :q!, :wq en sortent tous.
+  vim: { isHidden: true, run: () => [line(t().vimIn, { tone: 'title' }), line(t().vimHint, { tone: 'dim' })] },
+  ':q': { isHidden: true, run: () => [line(t().vimOut, { tone: 'green' })] },
+  // Pluie de caractères verts quelques secondes, dans la sortie (composant MatrixRain).
+  matrix: { isHidden: true, run: () => [{ matrix: true }, line(t().matrixBye, { tone: 'dim' })] },
 };
+COMMANDS.vi = COMMANDS.vim;
+COMMANDS.nano = COMMANDS.vim;
+COMMANDS.emacs = COMMANDS.vim;
+COMMANDS[':q!'] = COMMANDS[':q'];
+COMMANDS[':wq'] = COMMANDS[':q'];
+COMMANDS[':x'] = COMMANDS[':q'];
 COMMANDS.logout = COMMANDS.exit;
 
 /** Noms des commandes montrées en boutons, dans l'ordre du registre. */

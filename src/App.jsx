@@ -26,9 +26,15 @@ const VISITED_KEY = 'has-visited';
 
 // Raccourcis sous l'accueil ; projets, CV et contact y sont déjà en gros boutons.
 const WELCOME_SHORTCUTS = ['about', 'experience', 'skills', ...(KOTO_URL ? ['koto'] : [])];
+// Durée visée pour « taper » une commande cliquée, quelle que soit sa longueur (bornée par lettre).
+const TYPING_MS = 280;
+
+/** Le système demande-t-il de réduire les animations ? */
+const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 // Icône pixel art (pixelIcons.js) de chaque bouton du haut et du menu ⚙ : on reconnaît le bouton sans lire.
 const NAV_ICONS = {
-  about: 'person', projects: 'folder', experience: 'briefcase', skills: 'chip', contact: 'envelope', cv: 'document',
+  about: 'person', projects: 'folder', experience: 'briefcase', method: 'flow', skills: 'chip', contact: 'envelope', cv: 'document',
   koto: 'bubble', help: 'question', neofetch: 'monitor', config: 'sliders', clear: 'trash',
 };
 // Mots qui ferment la discussion avec Koto, comme on quitte un programme dans un shell.
@@ -115,6 +121,11 @@ export default function App() {
   const [isReturning] = useState(() => hasVisited() || isSmallScreen());
   const [bootPercent, finishBoot] = useProgress(BOOT_MS, isReturning);
   const nextId = useRef(0);
+  // Animation « commande tapée » d'un bouton cliqué (runClicked) : minuterie en cours, et état pour
+  // masquer l'autocomplétion pendant qu'elle s'écrit.
+  const typingTimer = useRef(null);
+  const [isTyping, setIsTyping] = useState(false);
+  const runRef = useRef(null);
   const inputRef = useRef(null);
   const mainRef = useRef(null);
   const logRef = useRef(null);
@@ -157,6 +168,9 @@ export default function App() {
    * @param {{isWelcome?: boolean, fromHistory?: boolean}} [options]
    *   fromHistory : lancée par le bouton retour du navigateur ; l'adresse est déjà la bonne.
    */
+  // Mis à jour à chaque rendu : voir runClicked.
+  runRef.current = (command) => run(command);
+
   function run(command, { fromHistory = false, ...extra } = {}) {
     // Toute autre commande (bouton du menu, lien cliqué dans une réponse) quitte la discussion :
     // sinon la saisie suivante partirait encore vers Koto.
@@ -168,6 +182,7 @@ export default function App() {
     const ctx = {
       theme, setTheme: chooseTheme, font, setFont: chooseFont, setLang: chooseLang, decor, setDecor: chooseDecor,
       clear: () => { isCleared = true; },
+      history,
       startChat: () => { chatMessages.current = []; setIsChatting(true); },
     };
     const output = execute(command, ctx);
@@ -213,6 +228,17 @@ export default function App() {
     // Arrivée par un lien partagé : on affiche directement la page demandée, sous l'accueil.
     const linked = commandFromHash();
     if (linked) run(linked, { fromHistory: true });
+    else if (window.location.hash.length > 1) {
+      // Adresse inconnue (lien cassé, renvoyé ici par 404.html) : on le dit, et on propose la liste des pages.
+      const asked = decodeURIComponent(window.location.hash.slice(1));
+      const id = nextId.current++;
+      setEntries((prev) => [...prev, {
+        id,
+        command: asked.split('/').filter(Boolean).join(' '),
+        output: [{ text: t().pageNotFound(asked), tone: 'error' }, { text: t().pageNotFoundHint, cmd: 'help', isNav: true }],
+      }]);
+      window.history.replaceState(null, '', window.location.pathname);
+    }
   }, [isBooting]);
 
   // Suivi du bas : comme un terminal, l'écran descend jusqu'à la fin de la dernière sortie.
@@ -257,6 +283,38 @@ export default function App() {
     setHistory((h) => [...h, command]);
     if (isChatting) chat(command);
     else run(command);
+  }
+
+  /**
+   * Bouton cliqué (barre du haut, menu ⚙, panneaux latéraux) : c'est toujours une commande, même pendant
+   * une discussion avec Koto. IMPORTANT : passer par submit() l'aurait envoyée à Koto comme une question
+   * (« clear » partait au LLM au lieu d'effacer l'écran) ; run() quitte d'ailleurs la discussion.
+   * @param {string} command
+   */
+  function runClicked(command) {
+    clearTimeout(typingTimer.current);
+    const finish = () => {
+      setIsTyping(false);
+      setInput('');
+      setHistoryIndex(null);
+      setHistory((h) => [...h, command]);
+      // runRef : la version de run() du dernier rendu, pas celle capturée au moment du clic.
+      runRef.current(command);
+    };
+    if (prefersReducedMotion()) {
+      finish();
+      return;
+    }
+    // La commande s'écrit lettre par lettre dans l'invite (~0,3 s en tout), comme tapée au clavier.
+    setIsTyping(true);
+    const stepMs = Math.max(18, Math.min(40, TYPING_MS / command.length));
+    let typed = 0;
+    const tick = () => {
+      typed += 1;
+      setInput(command.slice(0, typed));
+      typingTimer.current = typed < command.length ? setTimeout(tick, stepMs) : setTimeout(finish, 110);
+    };
+    tick();
   }
 
   /** Ferme la discussion (et coupe une réponse en cours), retour au shell. */
@@ -322,7 +380,7 @@ export default function App() {
   const suggestions = isChatting ? [] : complete(input);
   // Suggestion en grisé après le curseur (comme fish/zsh) quand une seule complétion prolonge la saisie.
   const single = suggestions.length === 1 ? suggestions[0] : '';
-  const ghost = single && single.startsWith(input.toLowerCase()) && single.length > input.length ? single.slice(input.length) : '';
+  const ghost = !isTyping && single && single.startsWith(input.toLowerCase()) && single.length > input.length ? single.slice(input.length) : '';
 
   function onKeyDown(event) {
     const isCaretAtEnd = event.currentTarget.selectionStart === input.length;
@@ -366,20 +424,20 @@ export default function App() {
       {decor === 'on' && <Backdrop />}
       {/* Grille à trois colonnes sur grand écran : panneaux, terminal, panneaux. Sur mobile, le terminal seul. */}
       <div className="layout">
-        <SidePanels side="left" onRun={submit} />
+        <SidePanels side="left" onRun={runClicked} />
         <div className="terminal">
           <header>
             <span><span className="green bold">{PROFILE.user}@portfolio</span></span>
             <nav aria-label={t().navLabel}>
               {NAV_COMMANDS.map((name) => (
                 // La commande reste en info-bulle : on apprend en passant qu'on peut aussi la taper.
-                <button key={name} type="button" className={`nav-${name}`} onClick={() => submit(name)} title={`${name} — ${t().desc[name]}`}>
+                <button key={name} type="button" className={`nav-${name}`} onClick={() => runClicked(name)} title={`${name} — ${t().desc[name]}`}>
                   <PixelIcon name={NAV_ICONS[name]} className="nav-icon" />
                   {t().nav[name] ?? name}
                 </button>
               ))}
             </nav>
-            <MoreMenu onRun={submit} />
+            <MoreMenu onRun={runClicked} />
           </header>
 
           {/* Hors de <main> : la bannière reste en place, seul le journal défile. */}
@@ -426,6 +484,8 @@ export default function App() {
                   autoFocus={window.matchMedia('(pointer: fine)').matches}
                 />
                 {/* Police à chasse fixe : « input.length ch » tombe pile après le dernier caractère tapé. */}
+                {/* Saisie vide : curseur bloc qui clignote, comme un vrai shell (le curseur natif est masqué). */}
+                {!input && <span className="block-cursor" aria-hidden="true" />}
                 {ghost && <span className="ghost" aria-hidden="true" style={{ left: `${input.length}ch` }}>{ghost}</span>}
               </span>
               {/* Sortie en un clic : plus évident qu'« exit », surtout au doigt sur mobile. */}
@@ -439,7 +499,7 @@ export default function App() {
           )}
           </main>
         </div>
-        <SidePanels side="right" onRun={submit} />
+        <SidePanels side="right" onRun={runClicked} />
       </div>
     </>
   );
