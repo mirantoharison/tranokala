@@ -142,6 +142,12 @@ export default function App() {
    *   fromHistory : lancée par le bouton retour du navigateur ; l'adresse est déjà la bonne.
    */
   function run(command, { fromHistory = false, ...extra } = {}) {
+    // Toute autre commande (bouton du menu, lien cliqué dans une réponse) quitte la discussion :
+    // sinon la saisie suivante partirait encore vers Koto.
+    if (command.trim().toLowerCase() !== 'koto') {
+      chatAbort.current?.abort();
+      setIsChatting(false);
+    }
     let isCleared = false;
     const ctx = {
       theme, setTheme: chooseTheme, font, setFont: chooseFont, setLang: chooseLang, decor, setDecor: chooseDecor,
@@ -252,6 +258,9 @@ export default function App() {
    */
   async function chat(question) {
     if (CHAT_EXIT_WORDS.includes(question.toLowerCase())) return endChat(question);
+    // IMPORTANT : Koto conseille « tape contact » ; taper une page seule l'ouvre au lieu de la lui demander.
+    const word = question.toLowerCase();
+    if (Object.hasOwn(COMMANDS, word) && COMMANDS[word].isPage) return run(word);
     if (isKotoBusy) return;
     const id = nextId.current++;
     const setReply = (line) => setEntries((prev) => prev.map((e) => (e.id === id ? { ...e, output: [line] } : e)));
@@ -268,7 +277,13 @@ export default function App() {
       setReply({ koto: answer || t().kotoEmpty });
     } catch (error) {
       if (error.name === 'AbortError') setReply({ text: t().kotoStopped, tone: 'dim' });
-      else setReply({ text: t().kotoError(error instanceof KotoError ? error.status : 0), tone: 'error' });
+      else {
+        // Même en panne, Koto laisse une porte de sortie : le formulaire de contact, en un clic.
+        const status = error instanceof KotoError ? error.status : 0;
+        setEntries((prev) => prev.map((e) => (e.id === id
+          ? { ...e, output: [{ text: t().kotoError(status), tone: 'error' }, { text: t().toContact, cmd: 'contact', isNav: true }] }
+          : e)));
+      }
     } finally {
       setIsKotoBusy(false);
       announceBusy(false);
