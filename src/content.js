@@ -1,5 +1,5 @@
-import { PROFILE, PROJECTS, EXPERIENCE, EDUCATION, TOOLS } from './data.js';
-import { PROFILE_EN, PROJECTS_EN, EXPERIENCE_EN, EDUCATION_EN, TOOL_GROUPS_EN } from './data.en.js';
+import { PROFILE, PROJECTS, EXPERIENCE, EDUCATION, TOOLS, METHOD } from './data.js';
+import { PROFILE_EN, PROJECTS_EN, EXPERIENCE_EN, EDUCATION_EN, TOOL_GROUPS_EN, METHOD_EN } from './data.en.js';
 
 /** Garde la valeur traduite si elle est renseignée, sinon le texte français d'origine. */
 const pick = (translated, original) => (translated === undefined || translated === '' ? original : translated);
@@ -48,6 +48,9 @@ const translate = (list, translations) =>
 
 /** Parcours professionnel dans la langue demandée. @param {'fr'|'en'} lang */
 export const getExperience = (lang) => (lang === 'en' ? translate(EXPERIENCE, EXPERIENCE_EN) : EXPERIENCE);
+
+/** Méthode de travail dans la langue demandée. @param {'fr'|'en'} lang */
+export const getMethod = (lang) => (lang === 'en' ? translate(METHOD, METHOD_EN) : METHOD);
 
 /** Formation dans la langue demandée. @param {'fr'|'en'} lang */
 export const getEducation = (lang) => (lang === 'en' ? translate(EDUCATION, EDUCATION_EN) : EDUCATION);

@@ -83,6 +83,30 @@ export const EXPERIENCE_EN = {
   },
 };
 
+// Méthode de travail (data.js, METHOD), par id.
+export const METHOD_EN = {
+  understand: {
+    title: 'Understand before coding',
+    text: 'It all starts with a conversation, in writing or on a call, to pin down the real need: which task is wasting your time, who will use the tool every day, and how we will know it works. I ask a lot of questions, including the simple ones, because a misunderstanding costs far more once the code is written. I then sum it all up in one clear page: the problem, what will be done, and what won’t. You approve it, and we start from common ground.',
+  },
+  simplest: {
+    title: 'Offer the simplest solution',
+    text: 'An n8n or Power Automate workflow sometimes solves in two days what an app would take two months to do. I compare the options and suggest the lightest one that truly meets the need, explaining what it involves: estimated timeline, tools, maintenance cost, limits. When a custom app is the right call, I pick proven technologies that other developers can take over. No technology chosen just to look good.',
+  },
+  iterate: {
+    title: 'Ship in small steps',
+    text: 'Instead of a long tunnel of several weeks, I deliver an early usable version, even a modest one, then improve it in short steps. At each step you test it on your real cases, with your real data, and tell me what is missing or in the way. We adjust course while it is still easy, and priorities can change along the way. You watch the project move forward instead of discovering it all at once at the end.',
+  },
+  reachable: {
+    title: 'Stay reachable and transparent',
+    text: 'When working remotely, communication is part of the job. I reply within 24 hours, share regular updates on what is done, what is next and what is blocked, and flag any obstacle as soon as it shows up rather than at the last minute. The code is versioned with a readable history: you always know where the project stands. If I get something wrong, I say so and suggest a fix.',
+  },
+  handover: {
+    title: 'Deliver something you own',
+    text: 'A project isn’t done when the code runs on my machine. I hand over the source code, clear documentation (setup, usage, things to watch) and a walkthrough so that you, or another developer, can take over without depending on me. Accounts and access stay in your name. After delivery, I remain available for tweaks and new features.',
+  },
+};
+
 export const EDUCATION_EN = {
   master: { period: 'Dec 2023', school: 'ASJA University, Antsirabe', title: 'Master’s degree in software engineering', note: 'with honours' },
   iot: { period: 'Apr 2023', school: 'Internet Society, Madagascar chapter', title: 'Internet of Things (IoT) training' },

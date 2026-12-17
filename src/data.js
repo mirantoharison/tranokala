@@ -385,3 +385,38 @@ export const CV_INFO_EN = { pages: 2, sizeKb: 295 };
 // IMPORTANT : seulement de vrais avis, avec l'accord de la personne. Liste vide = rien n'est affiché.
 // Forme : { quote: 'Le texte, tel quel.', author: 'Prénom Nom', role: 'Poste, entreprise' }
 export const TESTIMONIALS = [];
+
+// Méthode de travail (commande `method`), dans l'ordre d'un projet. Texte anglais : data.en.js (METHOD_EN).
+// icon : pictogramme pixel art de l'étape (clé de pixelIcons.js).
+export const METHOD = [
+  {
+    id: 'understand',
+    icon: 'bubble',
+    title: 'Comprendre avant de coder',
+    text: 'Tout commence par un échange, écrit ou en visio, pour cerner le vrai besoin : quelle tâche vous fait perdre du temps, qui utilisera l’outil au quotidien, et à quoi on reconnaîtra que ça marche. Je pose beaucoup de questions, y compris les plus simples, parce qu’un malentendu coûte bien plus cher une fois le code écrit. Je reformule ensuite le tout en une page claire : le problème, ce qui sera fait, ce qui ne le sera pas. Vous la validez, et on part sur une base commune.',
+  },
+  {
+    id: 'simplest',
+    icon: 'puzzle',
+    title: 'Proposer la solution la plus simple',
+    text: 'Un workflow n8n ou Power Automate règle parfois en deux jours ce qu’une application mettrait deux mois à faire. Je compare les options et je propose la plus légère qui répond vraiment au besoin, en expliquant ce qu’elle implique : délai estimé, outils utilisés, coût de maintenance, limites. Si une application sur mesure s’impose, je choisis des technologies éprouvées que d’autres développeurs sauront reprendre. Pas de technologie choisie pour faire joli.',
+  },
+  {
+    id: 'iterate',
+    icon: 'flow',
+    title: 'Avancer par petites livraisons',
+    text: 'Plutôt qu’un grand tunnel de plusieurs semaines, je livre tôt une première version utilisable, même modeste, puis je l’améliore par étapes courtes. À chaque étape, vous la testez sur vos vrais cas, avec vos vraies données, et vous me dites ce qui manque ou ce qui gêne. On corrige la trajectoire tant que c’est facile, et les priorités peuvent évoluer en chemin. Vous voyez le projet avancer, au lieu de le découvrir d’un bloc à la fin.',
+  },
+  {
+    id: 'reachable',
+    icon: 'clock',
+    title: 'Rester joignable et transparent',
+    text: 'En télétravail, la communication fait partie du travail. Je réponds sous 24 h, je fais un point d’avancement régulier sur ce qui est fait, ce qui vient et ce qui bloque, et je préviens dès qu’un obstacle apparaît plutôt qu’au dernier moment. Le code est versionné avec un historique lisible : vous savez toujours où en est le projet. Si je me trompe, je le dis et je propose une solution.',
+  },
+  {
+    id: 'handover',
+    icon: 'folder',
+    title: 'Livrer quelque chose qui vous appartient',
+    text: 'Un projet n’est pas fini quand le code tourne sur ma machine. Je livre le code source, une documentation claire (installation, utilisation, points d’attention) et une passation pour que vous, ou un autre développeur, puissiez reprendre la main sans dépendre de moi. Les accès et les comptes restent à votre nom. Après la livraison, je reste disponible pour les ajustements et les évolutions.',
+  },
+];
