@@ -37,11 +37,8 @@ export function useProgress(durationMs, isInitiallyDone = false) {
  * Barre façon terminal : « [||||||||------] 64% ».
  * IMPORTANT : dessinée en CSS et non avec des caractères bloc, qui prennent toute la hauteur
  * de ligne et imposent une case de largeur par trait.
- * @param {{percent: number, cells?: number, label?: string}} props
- *   cells = longueur maximale, en caractères ; label remplace le pourcentage affiché.
- */
-/**
  * @param {{percent: number, cells?: number, label?: string, unit?: string}} props
+ *   cells = longueur maximale, en caractères ; label remplace le pourcentage affiché ;
  *   unit : mot après le libellé (« projets »), masqué sur mobile où la ligne n'a pas la place.
  */
 export function Bar({ percent, cells = BAR_CELLS, label, unit }) {
